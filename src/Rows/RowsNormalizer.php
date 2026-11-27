@@ -11,6 +11,8 @@ use Kikmedia\GroundingPageBundle\Util\PlainText;
 
 final class RowsNormalizer
 {
+    private const FLAGS = ['default', 'group'];
+
     public function __construct(private readonly Anchors $anchors)
     {
     }
@@ -36,7 +38,15 @@ final class RowsNormalizer
                 $errors['link_scheme'] = 'link_scheme';
             }
 
-            $rows[] = ['value' => $value, 'label' => $label, 'anchor' => self::text($row['anchor'] ?? '')];
+            $kept = ['value' => $value, 'label' => $label, 'anchor' => self::text($row['anchor'] ?? '')];
+
+            foreach (self::FLAGS as $flag) {
+                if ('' !== self::text($row[$flag] ?? '')) {
+                    $kept[$flag] = self::text($row[$flag]);
+                }
+            }
+
+            $rows[] = $kept;
         }
 
         $set = new AnchorSet();

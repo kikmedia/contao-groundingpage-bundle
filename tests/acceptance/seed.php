@@ -125,6 +125,7 @@ $entry(50, 'Pruefling', [
 $element(50, 50, 'text', ['text' => '<h2>Über Pruefling</h2><p>Inhalt</p>']);
 $element(51, 50, 'element_group', []);
 $element(52, 51, 'text', ['ptable' => 'tl_content', 'text' => '<p>Verschachtelt</p>']);
+$element(53, 50, 'grounding_page_faq', ['groundingPageItems' => serialize([['value' => 'Zum Testen.', 'label' => 'Wozu?', 'default' => '1']])]);
 
 $put('tl_page', $page + ['id' => 10, 'pid' => 0, 'sorting' => 256, 'title' => 'English', 'alias' => 'english', 'type' => 'root', 'language' => 'en', 'fallback' => 0, 'urlPrefix' => 'en', 'includeLayout' => 1, 'layout' => 1, 'useSSL' => 0, 'chmod' => '']);
 $put('tl_page', $page + ['id' => 12, 'pid' => 10, 'sorting' => 128, 'title' => 'Fact', 'alias' => 'fact', 'type' => 'regular', 'requireItem' => 1, 'includeCache' => 1, 'cache' => 3600]);

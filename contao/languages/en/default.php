@@ -30,3 +30,24 @@ $GLOBALS['TL_LANG']['MSC']['grounding_page_sources'] = 'Sources for %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_related'] = 'Related:';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_review_notice'] = 'Facts checked by %s · Last reviewed by a human: %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_modified'] = 'Last updated';
+
+$GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
+    'faq_label' => 'Question',
+    'faq_value' => 'Answer',
+    'fact_label' => 'Attribute',
+    'fact_value' => 'Value',
+    'source_label' => 'Title',
+    'source_value' => 'Link',
+    'anchor' => 'CSS ID',
+    'anchor_hint' => 'empty = automatic',
+    'add' => 'Add row',
+    'up' => 'Move row up',
+    'down' => 'Move row down',
+    'copy' => 'Duplicate row',
+    'delete' => 'Delete row',
+    'picker' => 'Select a link',
+];
+
+$GLOBALS['TL_LANG']['ERR']['groundingPageRows'] = [
+    'link_scheme' => 'Allowed links are web addresses (http, https), mailto:, tel:, relative addresses and the insert tags of the link picker.',
+];

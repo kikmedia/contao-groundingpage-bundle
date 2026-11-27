@@ -7,7 +7,7 @@ services:
     Kikmedia\GroundingPageBundle\:
         resource: '../src/'
         exclude:
-            - '../src/{ContaoManager,Model,GroundingPageBundle.php}'
+            - '../src/{ContaoManager,Model,Widget,GroundingPageBundle.php}'
 
     Kikmedia\GroundingPageBundle\Anchor\Anchors:
         arguments:

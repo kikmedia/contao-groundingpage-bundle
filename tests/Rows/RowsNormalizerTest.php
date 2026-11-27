@@ -80,6 +80,16 @@ class RowsNormalizerTest extends TestCase
         self::assertSame([], $result->errors);
     }
 
+    public function testKeepsTheFlagsOfTheFormerInput(): void
+    {
+        $rows = $this->normalizer()->normalise([
+            ['label' => 'A', 'value' => '1', 'default' => '1', 'group' => '', 'other' => 'x'],
+            ['label' => '', 'value' => '', 'group' => '1'],
+        ], RowType::Faq, false)->rows;
+
+        self::assertSame([['value' => '1', 'label' => 'A', 'anchor' => 'a', 'default' => '1']], $rows);
+    }
+
     public function testIgnoresInputThatIsNoRow(): void
     {
         $rows = $this->normalizer()->normalise([null, 'x', ['label' => ['a'], 'value' => 'b']], RowType::Faq, false)->rows;

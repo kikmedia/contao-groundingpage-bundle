@@ -1,0 +1,71 @@
+.gp-row {
+    padding: 8px 0 12px;
+    border-bottom: 1px solid var(--content-border);
+}
+
+.gp-field {
+    margin-top: 8px;
+}
+
+.gp-field label {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.gp-rows .gp-field .tl_text,
+.gp-rows .gp-field .tl_textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+}
+
+.gp-rows .gp-field .tl_textarea {
+    min-height: 7em;
+    resize: vertical;
+}
+
+.gp-rows .gp-field-anchor .tl_text {
+    max-width: 30em;
+}
+
+.gp-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gp-link a {
+    flex: none;
+}
+
+.gp-link .tl_text {
+    flex: 1;
+    min-width: 0;
+}
+
+.gp-commands {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.gp-commands button {
+    padding: 4px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.gp-commands button[data-gp-command="up"] img {
+    transform: rotate(180deg);
+}
+
+.gp-row:first-child [data-gp-command="up"],
+.gp-row:last-of-type [data-gp-command="down"] {
+    opacity: 0.35;
+}
+
+.gp-rows .gp-add {
+    margin-top: 10px;
+}

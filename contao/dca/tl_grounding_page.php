@@ -168,16 +168,16 @@ $GLOBALS['TL_DCA']['tl_grounding_page'] = [
         ],
 
         'coreFacts' => [
-            'inputType' => 'optionWizard',
+            'inputType' => 'groundingPageRows',
             'exclude'   => true,
-            'eval'      => ['tl_class' => 'clr'],
+            'eval'      => ['rowType' => 'fact', 'tl_class' => 'clr'],
             'sql'       => ['type' => 'blob', 'notnull' => false],
         ],
 
         'sources' => [
-            'inputType' => 'optionWizard',
+            'inputType' => 'groundingPageRows',
             'exclude'   => true,
-            'eval'      => ['tl_class' => 'clr'],
+            'eval'      => ['rowType' => 'source', 'tl_class' => 'clr'],
             'sql'       => ['type' => 'blob', 'notnull' => false],
         ],
 
