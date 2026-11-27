@@ -18,14 +18,17 @@ use Contao\Date;
 use Contao\Input;
 use Contao\ModuleModel;
 use Contao\StringUtil;
+use Kikmedia\GroundingPageBundle\Anchor\PageAnchors;
 use Kikmedia\GroundingPageBundle\Check\CheckContextFactory;
 use Kikmedia\GroundingPageBundle\Check\ConformityChecks;
 use Kikmedia\GroundingPageBundle\Controller\ContentElement\GroundingPageFaqController;
+use Kikmedia\GroundingPageBundle\Link\LinkResolver;
 use Kikmedia\GroundingPageBundle\Model\GroundingPageArchiveModel;
 use Kikmedia\GroundingPageBundle\Model\GroundingPageModel;
 use Kikmedia\GroundingPageBundle\Review\PublicReview;
 use Kikmedia\GroundingPageBundle\Review\ReviewService;
 use Kikmedia\GroundingPageBundle\Routing\EntryUrl;
+use Kikmedia\GroundingPageBundle\Rows\RowType;
 use Kikmedia\GroundingPageBundle\Util\JsonLdBuilder;
 use Kikmedia\GroundingPageBundle\Util\PlainText;
 use Spatie\SchemaOrg\WebPage;
@@ -39,6 +42,8 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
     public function __construct(
         private readonly ReviewService $reviews,
         private readonly CheckContextFactory $contexts,
+        private readonly PageAnchors $anchors,
+        private readonly LinkResolver $links,
     ) {
     }
 
@@ -79,8 +84,8 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $template->placement = $entry->placement;
         $template->distinction = $entry->distinction;
 
-        $template->coreFacts = array_filter((array) StringUtil::deserialize($entry->coreFacts, true));
-        $template->sources = array_filter((array) StringUtil::deserialize($entry->sources, true));
+        $encoded = PlainText::isInputEncoded();
+        $template->coreFacts = $this->anchors->assign('facts.' . $entry->id, $this->facts($entry), RowType::Fact, $encoded);
         $template->relatedPages = $this->getRelatedPages($entry);
 
         $review = $this->review((int) $entry->id);
@@ -101,13 +106,16 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $template->lastModified = $modified ? Date::parse(Config::get('dateFormat'), $modified) : '';
         $template->lastModifiedIso = $modified ? date('Y-m-d', $modified) : '';
 
-        $encoded = PlainText::isInputEncoded();
+        $faqItems = $this->collectFaqItems($elements, $encoded);
+        [$sources, $citations] = $this->sources($entry, $encoded);
+        $template->sources = $sources;
+
         $this->describePage(
-            JsonLdBuilder::pageProperties($entry, $modified, $encoded)
+            JsonLdBuilder::pageProperties($modified, $citations)
             + (null === $review ? [] : JsonLdBuilder::reviewProperties($review))
         );
         $template->jsonLd = JsonLdBuilder::build($entry, $request->getUri(), $encoded);
-        $template->jsonLdFaq = JsonLdBuilder::buildFaqPage($this->collectFaqItems($elements), $request->getUri(), $encoded);
+        $template->jsonLdFaq = JsonLdBuilder::buildFaqPage($faqItems, $request->getUri(), $encoded);
 
         $template->figure = $entry->addImage && $entry->singleSRC
             ? $this->container->get('contao.image.studio')
@@ -181,7 +189,57 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         return $buffer;
     }
 
-    private function collectFaqItems(\Contao\Model\Collection|null $elements): array
+    private function facts(GroundingPageModel $entry): array
+    {
+        return array_values(array_filter(
+            (array) StringUtil::deserialize($entry->coreFacts, true),
+            static fn (mixed $fact): bool => \is_array($fact) && !empty($fact['label']) && '' !== (string) ($fact['value'] ?? '')
+        ));
+    }
+
+    private function sources(GroundingPageModel $entry, bool $encoded): array
+    {
+        $rows = [];
+        $links = [];
+
+        foreach ((array) StringUtil::deserialize($entry->sources, true) as $source) {
+            if (!\is_array($source)) {
+                continue;
+            }
+
+            $link = $this->links->resolve((string) ($source['value'] ?? ''), $encoded);
+
+            if (null === $link && '' === (string) ($source['label'] ?? '')) {
+                continue;
+            }
+
+            $rows[] = $source;
+            $links[] = $link;
+        }
+
+        $sources = [];
+        $citations = [];
+
+        foreach ($this->anchors->assign('sources.' . $entry->id, $rows, RowType::Source, $encoded) as $index => $row) {
+            $link = $links[$index];
+            $label = (string) ($row['label'] ?? '');
+
+            $sources[] = [
+                'label'    => $label,
+                'value'    => (string) $link?->href,
+                'external' => (bool) $link?->external,
+                'anchor'   => $row['anchor'],
+            ];
+
+            if (null !== $link) {
+                $citations[] = ['name' => PlainText::decode($label, $encoded) ?: $link->absolute, 'url' => $link->absolute];
+            }
+        }
+
+        return [$sources, $citations];
+    }
+
+    private function collectFaqItems(\Contao\Model\Collection|null $elements, bool $encoded): array
     {
         if (null === $elements) {
             return [];
@@ -191,7 +249,12 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
 
         foreach ($elements as $element) {
             if ('grounding_page_faq' === $element->type) {
-                array_push($items, ...GroundingPageFaqController::extractItems($element->groundingPageItems));
+                array_push($items, ...$this->anchors->assign(
+                    'content.' . $element->id,
+                    GroundingPageFaqController::extractItems($element->groundingPageItems),
+                    RowType::Faq,
+                    $encoded,
+                ));
             }
         }
 

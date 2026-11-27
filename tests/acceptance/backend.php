@@ -41,10 +41,22 @@ open($admin, 'admin: module list', '/contao?do=themes&table=tl_module&id=1', 'gr
 $groups = open($admin, 'admin: user group list', '/contao?do=group', 'Redaktion');
 open($admin, 'admin: user group form', linkTo($groups, ['do=group', 'act=edit', 'id=1']), 'groundingPagep');
 
+$sources = static function (array $targets): void {
+    $rows = array_map(static fn (string $target): array => ['value' => $target, 'label' => 'Ziel'], $targets);
+    database()->prepare('UPDATE tl_grounding_page SET sources=? WHERE id=2')->execute([serialize($rows)]);
+};
+$neighbourForm = '/contao?do=grounding_page&table=tl_grounding_page&act=edit&id=2';
+
+$sources(['https://example.com/a', '{{link_url::4}}']);
+$form = $admin->get($neighbourForm)->body;
+check('checks: web and page sources pass', str_contains($form, 'name="definition"') && !str_contains($form, 'P-12:'));
+$sources(['https://example.com/a', '{{link_url::5}}']);
+check('checks: unreachable source is named', str_contains($admin->get($neighbourForm)->body, 'P-12:'));
+
 $saved = submit($admin, $entryUrl, ['title' => 'VeloNova Neu', 'alias' => '']);
 check('admin: save entry and generate alias', 200 === $saved->status && $saved->contains('value="velonova-neu"'), "HTTP $saved->status");
 $reader = $visitor->get('/fakt/velonova-neu');
-check('admin: saved entry keeps facts, sources and related', $reader->contains('<dt>Sitz</dt>') && $reader->contains('example.com/report') && $reader->contains('>Nachbar<'));
+check('admin: saved entry keeps facts, sources and related', $reader->contains('<dt id="sitz">Sitz</dt>') && $reader->contains('example.com/report') && $reader->contains('>Nachbar<'));
 $form = $admin->get($entryUrl)->body;
 check('admin: entry form has no old review field', str_contains($form, 'name="definition"') && !str_contains($form, 'name="lastReviewed"'));
 

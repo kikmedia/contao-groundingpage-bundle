@@ -56,7 +56,7 @@ class JsonLdBuilderTest extends TestCase
         date_default_timezone_set('Europe/Berlin');
 
         try {
-            $properties = JsonLdBuilder::pageProperties($this->entry(), 1793660400);
+            $properties = JsonLdBuilder::pageProperties(1793660400, [['name' => 'Annual report', 'url' => 'https://example.com/report.pdf']]);
         } finally {
             date_default_timezone_set($zone);
         }
@@ -71,7 +71,7 @@ class JsonLdBuilderTest extends TestCase
 
     public function testDescribesNothingForAPageWithoutSourcesAndDate(): void
     {
-        self::assertSame([], JsonLdBuilder::pageProperties($this->entry(['sources' => null]), null));
+        self::assertSame([], JsonLdBuilder::pageProperties(null, []));
     }
 
     public function testDescribesADocumentedReview(): void
@@ -129,19 +129,16 @@ class JsonLdBuilderTest extends TestCase
             'definition' => '&#60;b&#62;',
             'lastReviewed' => '',
             'coreFacts' => serialize([['label' => 'Sitz &#40;HQ&#41;', 'value' => 'A &#61; B']]),
-            'sources' => serialize([['label' => '&#34;Report&#34;', 'value' => 'https://example.com/?a&#61;1']]),
+            'sources' => null,
         ]);
 
         $data = json_decode(JsonLdBuilder::build($entry, 'https://example.com/a', true), true);
-        $properties = JsonLdBuilder::pageProperties($entry, null, true);
         $faq = json_decode(JsonLdBuilder::buildFaqPage([['label' => '&#40;?&#41;', 'value' => '&#35;1']], 'https://example.com/a', true), true);
 
         self::assertSame('M&M', $data['name']);
         self::assertSame('<b>', $data['description']);
         self::assertSame('Sitz (HQ)', $data['additionalProperty'][0]['name']);
         self::assertSame('A = B', $data['additionalProperty'][0]['value']);
-        self::assertSame('"Report"', $properties['citation'][0]['name']);
-        self::assertSame('https://example.com/?a=1', $properties['citation'][0]['url']);
         self::assertSame('(?)', $faq['mainEntity'][0]['name']);
         self::assertSame('#1', $faq['mainEntity'][0]['acceptedAnswer']['text']);
     }
@@ -157,6 +154,18 @@ class JsonLdBuilderTest extends TestCase
             [['label' => 'What is this?', 'value' => '']],
             'https://example.com/faq'
         ));
+    }
+
+    public function testLinksEveryQuestionToItsRow(): void
+    {
+        $data = json_decode(JsonLdBuilder::buildFaqPage(
+            [['label' => 'A?', 'value' => 'a', 'anchor' => 'a'], ['label' => 'B?', 'value' => 'b']],
+            'https://example.com/faq?x=1#oben'
+        ), true);
+
+        self::assertSame('https://example.com/faq?x=1#a', $data['mainEntity'][0]['url']);
+        self::assertArrayNotHasKey('url', $data['mainEntity'][1]);
+        self::assertSame('https://example.com/faq?x=1#oben', $data['url']);
     }
 
     public function testBuildFaqPage(): void

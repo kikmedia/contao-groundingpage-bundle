@@ -4,8 +4,8 @@
   {% if items %}
     <dl>
       {% for item in items %}
-        <dt>{{ item.label }}</dt>
-        <dd>{{ item.value }}</dd>
+        <dt id="{{ item.anchor }}">{{ item.label }}</dt>
+        <dd>{{ item.value|nl2br }}</dd>
       {% endfor %}
     </dl>
   {% endif %}

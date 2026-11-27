@@ -57,33 +57,18 @@ final class JsonLdBuilder
         return json_encode($data, self::FLAGS) ?: '{}';
     }
 
-    public static function pageProperties(GroundingPageModel $entry, int|null $modified, bool $inputEncoded = false): array
+    public static function pageProperties(int|null $modified, array $citations): array
     {
-        $text = static fn (mixed $value): string => PlainText::decode($value, $inputEncoded);
         $data = [];
 
         if ($modified) {
             $data['dateModified'] = date('Y-m-d', $modified);
         }
 
-        $sources = array_filter((array) StringUtil::deserialize($entry->sources, true));
-
-        if (!empty($sources)) {
-            $data['citation'] = array_values(array_filter(array_map(
-                static function (array $source) use ($text): array|null {
-                    if (empty($source['value'])) {
-                        return null;
-                    }
-
-                    return [
-                        '@type' => 'CreativeWork',
-                        'name'  => $text($source['label'] ?: $source['value']),
-                        'url'   => $text($source['value']),
-                    ];
-                },
-                $sources
-            )));
-        }
+        $data['citation'] = array_values(array_map(
+            static fn (array $citation): array => ['@type' => 'CreativeWork', 'name' => $citation['name'], 'url' => $citation['url']],
+            $citations
+        ));
 
         return array_filter($data);
     }
@@ -100,13 +85,15 @@ final class JsonLdBuilder
     {
         $text = static fn (mixed $value): string => PlainText::decode($value, $inputEncoded);
 
+        $page = explode('#', $canonicalUrl, 2)[0];
+
         $questions = array_values(array_filter(array_map(
-            static function (array $item) use ($text): array|null {
+            static function (array $item) use ($text, $page): array|null {
                 if (empty($item['label']) || !isset($item['value']) || '' === $item['value']) {
                     return null;
                 }
 
-                return [
+                $question = [
                     '@type' => 'Question',
                     'name'  => $text($item['label']),
                     'acceptedAnswer' => [
@@ -114,6 +101,12 @@ final class JsonLdBuilder
                         'text'  => $text($item['value']),
                     ],
                 ];
+
+                if (!empty($item['anchor'])) {
+                    $question['url'] = $page . '#' . $item['anchor'];
+                }
+
+                return $question;
             },
             $items
         )));

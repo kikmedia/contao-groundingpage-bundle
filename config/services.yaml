@@ -13,6 +13,11 @@ services:
         arguments:
             $slug: '@contao.slug'
 
+    Kikmedia\GroundingPageBundle\Link\LinkResolver:
+        arguments:
+            $parser: '@contao.insert_tag.parser'
+            $framework: '@contao.framework'
+
     Kikmedia\GroundingPageBundle\Rows\RowsNormalizer:
         public: true
 
