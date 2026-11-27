@@ -9,6 +9,10 @@ services:
         exclude:
             - '../src/{ContaoManager,Model,GroundingPageBundle.php}'
 
+    Kikmedia\GroundingPageBundle\Anchor\Anchors:
+        arguments:
+            $slug: '@contao.slug'
+
     Kikmedia\GroundingPageBundle\Review\ReviewService:
         arguments:
             $cacheManager: '@?fos_http_cache.cache_manager'
