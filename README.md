@@ -14,6 +14,8 @@ Der Funktionsumfang orientiert sich an [Version 1.7](https://groundingpage.com/s
 - Frontend-Module **Liste** und **Reader**
 - Inhaltselemente je Eintrag für eigenständige Abschnitte
 - Inhaltselement **Grounding-Page FAQ** für Frage/Antwort-Paare
+- Direktlinks auf einzelne Fakten, Fragen und Quellen über eine CSS-ID
+- Quellen mit internen Zielen aus der Link-Auswahl oder externen Adressen
 - JSON-LD für die Entität und, falls FAQ-Elemente vorhanden sind, zusätzlich als `FAQPage`
 - Aufnahme in die `sitemap.xml` der passenden Website-Root
 - Prüfprotokoll je Eintrag mit sichtbarem Prüfhinweis, `reviewedBy` und `lastReviewed`
@@ -81,13 +83,35 @@ Kikmedia\GroundingPageBundle\GroundingPageBundle::class => ['all' => true],
 
 Der Entitätsname sollte nur der Name sein, kein Werbespruch. Der Begriff „Grounding Page“ muss auf der Seite nicht vorkommen.
 
-Fakten, Quellen und FAQ nutzen Contaos Optionen-Assistenten mit den Spalten **Wert** und **Bezeichnung**:
+## Fakten, Quellen und FAQ eingeben
 
-| Verwendung | Wert | Bezeichnung |
+Jede Zeile ist ein eigener Block. Zeilen lassen sich hinzufügen, kopieren, verschieben und löschen. Zeilen ohne jeden Inhalt außer der CSS-ID werden nicht gespeichert.
+
+| Verwendung | Erstes Feld | Zweites Feld |
 |---|---|---|
-| Strukturierte Fakten | `2014` | `Gegründet` |
-| Quellen | `https://example.com/bericht` | `Jahresbericht` |
-| FAQ | Antwort | Frage |
+| Strukturierte Fakten | Attribut, z. B. `Gegründet` | Wert, z. B. `2014` |
+| Quellen | Titel, z. B. `Jahresbericht` | Link |
+| FAQ | Frage | Antwort, mehrzeilig ohne Formatierung |
+
+Auf der Seite erscheinen Fakten nur mit Attribut und Wert, FAQ-Zeilen nur mit Frage und Antwort.
+
+### Direkt auf einen Eintrag verlinken
+
+Jede Zeile hat eine **CSS-ID**. Der Link darauf lautet `…/seite#css-id`.
+
+- Bleibt das Feld leer, entsteht die ID beim Speichern aus dem ersten Feld, aus `Was kostet das?` wird `was-kostet-das`. Ohne Bezeichnung heißt sie `frage`, `fakt` oder `quelle`.
+- Eine vorhandene ID bleibt auch bei neuem Wortlaut erhalten. Wer das Feld leert, bekommt beim Speichern eine neue.
+- Erlaubt sind Buchstaben ohne Umlaute, Ziffern, `-` und `_`, beginnend mit einem Buchstaben, höchstens 80 Zeichen. Andere Eingaben werden angepasst.
+- Doppelte IDs erhalten `-2`, `-3`, auch über mehrere Felder und Elemente einer Seite hinweg. Die erste Verwendung behält den Namen: Fakten, dann FAQ-Elemente, dann Quellen.
+- Bereits vorhandene Zeilen haben auf der Seite sofort eine ID. Gespeichert wird sie beim nächsten Speichern.
+
+Die ID steht an `<dt>` (Fakten, FAQ) und an `<li>` (Quellen).
+
+### Quellen verlinken
+
+Als Link gelten Webadressen (`http`, `https`), `mailto:`, `tel:`, relative Adressen und die Insert-Tags der Link-Auswahl, zum Beispiel für Seiten und Dateien. Andere Angaben mit einem Doppelpunkt vor dem ersten Schrägstrich, etwa `javascript:` oder `doi:`, lehnt das Formular ab.
+
+Interne Ziele öffnen im selben Fenster, fremde Adressen in einem neuen. Ist ein Ziel nicht erreichbar, zum Beispiel eine unveröffentlichte Seite oder eine fehlende Datei, erscheint der Titel ohne Link.
 
 ## Faktenprüfung
 
@@ -114,13 +138,13 @@ Solange die zuletzt gespeicherte Prüfung freigegeben ist und der Inhalt seither
 
 Dieselben Werte stehen als `reviewedBy` und `lastReviewed` am `WebPage`-Knoten. Sonst erscheint weder Hinweis noch Auszeichnung.
 
-Eine Prüfung gilt als veraltet, sobald sich Entitätsname, Typ, Definition, Einordnung, Abgrenzung, Kernfakten, Quellen, verwandte Einträge, die Bildauswahl oder ein nicht verstecktes Inhaltselement ändern. Alias, Autor, Veröffentlichung, Bildgröße und Layout-Einstellungen zählen nicht. Wird eine Änderung zurückgenommen, gilt die Prüfung wieder.
+Eine Prüfung gilt als veraltet, sobald sich Entitätsname, Typ, Definition, Einordnung, Abgrenzung, Kernfakten, Quellen, verwandte Einträge, die Bildauswahl oder ein nicht verstecktes Inhaltselement ändern. Alias, Autor, Veröffentlichung, Bildgröße, Layout-Einstellungen und die CSS-IDs der Zeilen zählen nicht. Wird eine Änderung zurückgenommen, gilt die Prüfung wieder.
 
 War die Änderung unwesentlich (Tippfehler, Layout, Umformulierung ohne Faktenänderung, Versionshinweis), lässt sie sich im Protokoll mit einer Notiz **als unwesentlich bestätigen**. Prüfer und Datum der ursprünglichen Prüfung bleiben öffentlich.
 
 Zeigt die Frontend-Vorschau auch versteckte Elemente, bleibt der Prüfhinweis dort aus, sobald der Eintrag solche Elemente enthält.
 
-**Nicht erkannt** werden Änderungen an Dateimetadaten wie Alt-Texten, an Dateien, die unter gleichem Namen ersetzt werden, an eingebundenen Modulen und referenzierten Elementen, an den von Insert-Tags eingesetzten Inhalten, an Titeln verwandter Einträge und an Templates. In diesen Fällen muss selbst neu geprüft werden.
+**Nicht erkannt** werden Änderungen an Dateimetadaten wie Alt-Texten, an Dateien, die unter gleichem Namen ersetzt werden, an eingebundenen Modulen und referenzierten Elementen, an den von Insert-Tags eingesetzten Inhalten (auch eine geänderte Adresse der verlinkten Seite), an Titeln verwandter Einträge und an Templates. In diesen Fällen muss selbst neu geprüft werden.
 
 Bringt ein Update von Contao, diesem Bundle oder einer anderen Erweiterung neue Spalten mit Vorgabewert für Inhaltselemente, werden Prüfungen veraltet. Nach Updates lohnt ein Blick in die Eintragsliste.
 
@@ -137,7 +161,7 @@ Die Eintragsliste zeigt je Eintrag den Prüfzustand, das Eintragsformular die Er
 | P-7 | Eintrag veröffentlicht, Weiterleitungsseite veröffentlicht, ohne Zugriffsschutz und nicht auf `noindex` |
 | P-8 | Prüfung freigegeben und aktuell |
 
-Hinweise, die nichts verhindern: fehlender Alt-Text (P-6), fehlende Abgrenzung (P-11), fehlende oder nicht per `http(s)` erreichbare Quellen (P-12), Archiv ohne Weiterleitungsseite oder in keinem Listen-Modul (P-15), Prüfung älter als 6 oder 12 Monate (P-16).
+Hinweise, die nichts verhindern: fehlender Alt-Text (P-6), fehlende Abgrenzung (P-11), fehlende Quellen oder Quellen ohne erreichbare Webadresse (P-12), Archiv ohne Weiterleitungsseite oder in keinem Listen-Modul (P-15), Prüfung älter als 6 oder 12 Monate (P-16).
 
 Mit dem Häkchen **Konformität mit Version 1.7 angeben** zeigt der Reader unter dem Prüfhinweis „Grounding Page Standard 1.7“ mit Link zum Standard, solange die Prüfung aktuell ist und alle Pflichtprüfungen bestehen. Die Prüfungen decken ab, was sich maschinell feststellen lässt. Ob eine Seite den Standard erfüllt, verantwortet der Betreiber.
 
@@ -155,10 +179,10 @@ Der Reader spiegelt nur sichtbare Inhalte und trennt zwischen der Entität und d
 **`WebPage`-Knoten**, den Contao selbst im Schema.org-Graphen anlegt:
 
 - `dateModified`: Datum der letzten Änderung am Eintrag oder an seinen Inhaltselementen
-- `citation` aus den Quellen
+- `citation` aus den Quellen mit erreichbarem Ziel, mit vollständiger Adresse
 - `lastReviewed` und `reviewedBy`, nur bei aktueller Prüfung
 
-Enthält der Eintrag FAQ-Elemente, folgt ein weiterer Block vom Typ [`FAQPage`](https://schema.org/FAQPage).
+Enthält der Eintrag FAQ-Elemente, folgt ein weiterer Block vom Typ [`FAQPage`](https://schema.org/FAQPage). Jede `Question` nennt als `url` den Direktlink auf die Frage.
 
 ## Sprache
 
@@ -193,6 +217,8 @@ Zum Anpassen eine gleichnamige Datei im Projekt anlegen, zum Beispiel `templates
 
 Der Reader übergibt den Prüfhinweis als `review` (`reviewer`, `date`, `dateIso`, sonst `null`) und den Link der Konformitätsangabe als `conformityUrl`.
 
+Die Zeilen in `coreFacts` (`label`, `value`, `anchor`), `sources` (`label`, `value` als fertige Adresse oder leer, `external`, `anchor`) und `items` im FAQ-Element (`label`, `value`, `anchor`) bringen ihre CSS-ID mit. Angepasste Templates geben sie mit `id="{{ fact.anchor }}"` beziehungsweise dem passenden Namen aus, sonst funktionieren die Direktlinks nicht.
+
 Das Bundle liefert bewusst kein CSS. Jedes Archiv kann eine CSS-Klasse erhalten, die der Reader am umschließenden `<article>` ausgibt.
 
 ## Bekannte Einschränkungen
@@ -201,9 +227,17 @@ Das Bundle liefert bewusst kein CSS. Jedes Archiv kann eine CSS-Klasse erhalten,
 - Das Löschen oder Ausblenden eines Inhaltselements ändert das Datum „Zuletzt aktualisiert“ nicht. Dazu den Eintrag selbst ändern und speichern.
 - Legt ein Benutzer ohne Administratorrechte ein neues Archiv an, muss ihm dieses anschließend in den Berechtigungen freigegeben werden.
 - Der Reader setzt weder Seitentitel noch Meta-Beschreibung aus dem Eintrag.
-- Antworten im FAQ-Element sind einzeiliger Text ohne Formatierung.
+- Antworten im FAQ-Element sind Text ohne Formatierung.
+- Ob ein Ziel veröffentlicht ist, wird nur bei Seiten und Dateien geprüft. Links auf Nachrichten, Termine oder andere Inhalte erscheinen auch dann, wenn das Ziel noch nicht öffentlich ist.
 - Sprachverknüpfungen (`hreflang`) werden nicht erzeugt.
 - Das Upgrade einer Installation mit Inhalten von Contao 5 auf 6 ist noch nicht getestet. Contao verlangt dafür den Weg über 5.7.
+
+## Update auf 0.2.2
+
+- Datenbankänderungen gibt es nicht.
+- Falls der Contao Manager die Bundle-Dateien nicht selbst bereitstellt, `vendor/bin/contao-console assets:install` ausführen. Ohne sie reagieren die Schaltflächen im Eingabefeld nicht.
+- Eigene Templates um die CSS-IDs ergänzen, siehe [Templates anpassen](#templates-anpassen).
+- Steht in einer Quelle ein nicht erlaubter Link, lässt sich der Eintrag erst nach dessen Korrektur speichern.
 
 ## Umstieg von 0.1.0
 
