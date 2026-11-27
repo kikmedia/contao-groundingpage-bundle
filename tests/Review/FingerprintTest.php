@@ -156,6 +156,58 @@ class FingerprintTest extends TestCase
         yield 'markup markers' => ['<p>[lt]b[gt]</p>', '<p><b></p>'];
     }
 
+    public function testRowsWithoutAnchorKeepTheirFingerprint(): void
+    {
+        $faq = $this->element(['type' => 'grounding_page_faq', 'groundingPageItems' => serialize([['value' => 'Ja.', 'label' => 'Wirklich?']])]);
+
+        self::assertSame('1:4e39000409a0468cc21c5d54fbc527657f26009eb69ae9e9bf70b7e93176ca19', Fingerprint::of($this->entry(), [$faq]));
+    }
+
+    #[DataProvider('anchors')]
+    public function testAnchorDoesNotChangeTheFingerprint(string $anchor): void
+    {
+        $plain = Fingerprint::of(
+            $this->entry(['coreFacts' => $this->rows(), 'sources' => $this->rows()]),
+            [$this->element(['groundingPageItems' => $this->rows(), 'children' => [$this->element(['groundingPageItems' => $this->rows()])]])]
+        );
+        $anchored = Fingerprint::of(
+            $this->entry(['coreFacts' => $this->rows(['anchor' => $anchor]), 'sources' => $this->rows(['anchor' => $anchor])]),
+            [$this->element(['groundingPageItems' => $this->rows(['anchor' => $anchor]), 'children' => [$this->element(['groundingPageItems' => $this->rows(['anchor' => $anchor])])]])]
+        );
+
+        self::assertSame($plain, $anchored);
+    }
+
+    public static function anchors(): iterable
+    {
+        yield 'filled' => ['ein-anker'];
+        yield 'empty' => [''];
+    }
+
+    public function testRowContentStillCounts(): void
+    {
+        self::assertNotSame(
+            Fingerprint::of($this->entry(['sources' => $this->rows(['anchor' => 'a'])]), []),
+            Fingerprint::of($this->entry(['sources' => $this->rows(['anchor' => 'a', 'value' => 'https://example.com/neu'])]), [])
+        );
+        self::assertNotSame(
+            Fingerprint::of($this->entry(), [$this->element(['groundingPageItems' => $this->rows(['anchor' => 'a'])])]),
+            Fingerprint::of($this->entry(), [$this->element(['groundingPageItems' => $this->rows(['anchor' => 'a', 'value' => 'anders'])])])
+        );
+    }
+
+    public function testAnchorsOutsideTheRowListsStillCount(): void
+    {
+        self::assertNotSame(
+            Fingerprint::of($this->entry(), [$this->element(['anchor' => 'a'])]),
+            Fingerprint::of($this->entry(), [$this->element(['anchor' => 'b'])])
+        );
+        self::assertNotSame(
+            Fingerprint::of($this->entry(), [$this->element(['otherList' => $this->rows(['anchor' => 'a'])])]),
+            Fingerprint::of($this->entry(), [$this->element(['otherList' => $this->rows(['anchor' => 'b'])])])
+        );
+    }
+
     public function testFindsHiddenElementsAtAnyDepth(): void
     {
         $hidden = $this->element(['invisible' => '1']);
@@ -181,6 +233,11 @@ class FingerprintTest extends TestCase
             'addImage' => '',
             'singleSRC' => null,
         ];
+    }
+
+    private function rows(array $additions = []): string
+    {
+        return serialize([$additions + ['value' => 'Wert', 'label' => 'Name']]);
     }
 
     private function element(array $overrides = []): array
