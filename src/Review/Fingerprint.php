@@ -13,6 +13,10 @@ final class Fingerprint
         'relatedPages', 'addImage', 'singleSRC',
     ];
 
+    private const ENTRY_ROW_FIELDS = ['coreFacts', 'sources'];
+
+    private const ELEMENT_ROW_FIELDS = ['groundingPageItems'];
+
     private const IGNORED_ELEMENT_FIELDS = [
         'id', 'pid', 'ptable', 'sorting', 'tstamp', 'invisible', 'start', 'stop', 'protected', 'groups', 'guests',
         'cssID', 'space', 'customTpl', 'size', 'floating', 'fullsize', 'imagemargin', 'perRow', 'perPage',
@@ -38,7 +42,8 @@ final class Fingerprint
         $values = [];
 
         foreach (self::ENTRY_FIELDS as $field) {
-            $values[$field] = self::normalise($entry[$field] ?? null);
+            $value = $entry[$field] ?? null;
+            $values[$field] = self::normalise(\in_array($field, self::ENTRY_ROW_FIELDS, true) ? self::withoutAnchors($value) : $value);
         }
 
         $values = self::withoutEmpty($values);
@@ -98,7 +103,7 @@ final class Fingerprint
         $fields = [];
 
         foreach (array_diff_key($row, array_flip(self::IGNORED_ELEMENT_FIELDS)) as $name => $value) {
-            $fields[$name] = self::normalise($value);
+            $fields[$name] = self::normalise(\in_array($name, self::ELEMENT_ROW_FIELDS, true) ? self::withoutAnchors($value) : $value);
         }
 
         $fields = self::withoutEmpty($fields);
@@ -110,6 +115,23 @@ final class Fingerprint
     private static function withoutEmpty(array $values): array
     {
         return array_filter($values, static fn (mixed $value): bool => !\in_array($value, [null, '', '0', []], true));
+    }
+
+    private static function withoutAnchors(mixed $value): mixed
+    {
+        $rows = \is_string($value) ? @unserialize($value, ['allowed_classes' => false]) : $value;
+
+        if (!\is_array($rows)) {
+            return $value;
+        }
+
+        foreach ($rows as $index => $row) {
+            if (\is_array($row)) {
+                unset($rows[$index]['anchor']);
+            }
+        }
+
+        return $rows;
     }
 
     private static function normalise(mixed $value): mixed

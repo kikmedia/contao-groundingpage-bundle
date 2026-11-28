@@ -30,3 +30,24 @@ $GLOBALS['TL_LANG']['MSC']['grounding_page_sources'] = 'Quellen zu %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_related'] = 'Verwandt:';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_review_notice'] = 'Fakten geprüft von %s · Zuletzt von einem Menschen geprüft: %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_modified'] = 'Zuletzt aktualisiert';
+
+$GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
+    'faq_label' => 'Frage',
+    'faq_value' => 'Antwort',
+    'fact_label' => 'Attribut',
+    'fact_value' => 'Wert',
+    'source_label' => 'Titel',
+    'source_value' => 'Link',
+    'anchor' => 'CSS-ID',
+    'anchor_hint' => 'leer = automatisch',
+    'add' => 'Zeile hinzufügen',
+    'up' => 'Zeile nach oben',
+    'down' => 'Zeile nach unten',
+    'copy' => 'Zeile kopieren',
+    'delete' => 'Zeile löschen',
+    'picker' => 'Link auswählen',
+];
+
+$GLOBALS['TL_LANG']['ERR']['groundingPageRows'] = [
+    'link_scheme' => 'Als Link erlaubt sind Webadressen (http, https), mailto:, tel:, relative Adressen und die Insert-Tags der Link-Auswahl.',
+];

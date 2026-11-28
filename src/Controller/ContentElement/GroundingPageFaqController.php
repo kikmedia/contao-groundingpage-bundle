@@ -9,15 +9,27 @@ use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController
 use Contao\CoreBundle\DependencyInjection\Attribute\AsContentElement;
 use Contao\CoreBundle\Twig\FragmentTemplate;
 use Contao\StringUtil;
+use Kikmedia\GroundingPageBundle\Anchor\PageAnchors;
+use Kikmedia\GroundingPageBundle\Rows\RowType;
+use Kikmedia\GroundingPageBundle\Util\PlainText;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 #[AsContentElement('grounding_page_faq', category: 'grounding_page')]
 class GroundingPageFaqController extends AbstractContentElementController
 {
+    public function __construct(private readonly PageAnchors $anchors)
+    {
+    }
+
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
-        $template->items = self::extractItems($model->groundingPageItems);
+        $template->items = $this->anchors->assign(
+            'content.' . $model->id,
+            self::extractItems($model->groundingPageItems),
+            RowType::Faq,
+            PlainText::isInputEncoded(),
+        );
 
         return $template->getResponse();
     }

@@ -7,7 +7,20 @@ services:
     Kikmedia\GroundingPageBundle\:
         resource: '../src/'
         exclude:
-            - '../src/{ContaoManager,Model,GroundingPageBundle.php}'
+            - '../src/{ContaoManager,Model,Widget,GroundingPageBundle.php}'
+
+    Kikmedia\GroundingPageBundle\Anchor\Anchors:
+        arguments:
+            $slug: '@contao.slug'
+
+    Kikmedia\GroundingPageBundle\Link\LinkResolver:
+        arguments:
+            $parser: '@contao.insert_tag.parser'
+            $framework: '@contao.framework'
+            $uploadPath: '%contao.upload_path%'
+
+    Kikmedia\GroundingPageBundle\Rows\RowsNormalizer:
+        public: true
 
     Kikmedia\GroundingPageBundle\Review\ReviewService:
         arguments:

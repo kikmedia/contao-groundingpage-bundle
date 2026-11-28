@@ -55,6 +55,8 @@ $page = ['tstamp' => $now, 'published' => 1];
 $put('tl_page', $page + ['id' => 1, 'pid' => 0, 'sorting' => 128, 'title' => 'Root', 'alias' => 'root', 'type' => 'root', 'language' => 'de', 'fallback' => 1, 'includeLayout' => 1, 'layout' => 1, 'useSSL' => 0, 'chmod' => '']);
 $put('tl_page', $page + ['id' => 2, 'pid' => 1, 'sorting' => 128, 'title' => 'Fakten', 'alias' => 'fakten', 'type' => 'regular']);
 $put('tl_page', $page + ['id' => 3, 'pid' => 1, 'sorting' => 256, 'title' => 'Fakt', 'alias' => 'fakt', 'type' => 'regular', 'requireItem' => 1]);
+$put('tl_page', $page + ['id' => 4, 'pid' => 1, 'sorting' => 384, 'title' => 'Ziel', 'alias' => 'ziel', 'type' => 'regular']);
+$put('tl_page', ['published' => 0] + $page + ['id' => 5, 'pid' => 1, 'sorting' => 512, 'title' => 'Versteckt', 'alias' => 'versteckt', 'type' => 'regular']);
 
 foreach ([2 => 1, 3 => 2] as $pageId => $moduleId) {
     $put('tl_article', ['id' => $pageId, 'pid' => $pageId, 'sorting' => 128, 'tstamp' => $now, 'title' => "Artikel $pageId", 'alias' => "artikel-$pageId", 'author' => $author, 'inColumn' => 'main', 'published' => 1]);
@@ -108,6 +110,16 @@ $element(11, 1, 'grounding_page_faq', [
     'headline' => serialize(['unit' => 'h2', 'value' => 'Fragen']),
     'groundingPageItems' => serialize([['value' => $stored('Antwort </script><em>x</em>'), 'label' => 'Was ist das?']]),
 ]);
+$element(13, 1, 'grounding_page_faq', [
+    'tstamp' => mktime(12, 0, 0, 4, 3, 2026),
+    'groundingPageItems' => serialize([['value' => "Zeile eins\nZeile zwei & mehr", 'label' => 'Was ist das?']]),
+]);
+$element(14, 1, 'grounding_page_faq', [
+    'tstamp' => mktime(12, 0, 0, 4, 3, 2026),
+    'protected' => 1,
+    'groups' => serialize(['1']),
+    'groundingPageItems' => serialize([['value' => 'Nur intern.', 'label' => 'Nur fuer Mitglieder?']]),
+]);
 $element(30, 20, 'text', ['text' => '<p>Geheimtext</p>']);
 
 $entry(50, 'Pruefling', [
@@ -119,6 +131,7 @@ $entry(50, 'Pruefling', [
 $element(50, 50, 'text', ['text' => '<h2>Über Pruefling</h2><p>Inhalt</p>']);
 $element(51, 50, 'element_group', []);
 $element(52, 51, 'text', ['ptable' => 'tl_content', 'text' => '<p>Verschachtelt</p>']);
+$element(53, 50, 'grounding_page_faq', ['groundingPageItems' => serialize([['value' => 'Zum Testen.', 'label' => 'Wozu?', 'default' => '1']])]);
 
 $put('tl_page', $page + ['id' => 10, 'pid' => 0, 'sorting' => 256, 'title' => 'English', 'alias' => 'english', 'type' => 'root', 'language' => 'en', 'fallback' => 0, 'urlPrefix' => 'en', 'includeLayout' => 1, 'layout' => 1, 'useSSL' => 0, 'chmod' => '']);
 $put('tl_page', $page + ['id' => 12, 'pid' => 10, 'sorting' => 128, 'title' => 'Fact', 'alias' => 'fact', 'type' => 'regular', 'requireItem' => 1, 'includeCache' => 1, 'cache' => 3600]);
@@ -152,4 +165,21 @@ $folder = $uuid();
 $file = $uuid();
 $put('tl_files', ['id' => 1, 'uuid' => $folder, 'tstamp' => $now, 'type' => 'folder', 'path' => 'files/gp', 'name' => 'gp']);
 $put('tl_files', ['id' => 2, 'pid' => $folder, 'uuid' => $file, 'tstamp' => $now, 'type' => 'file', 'path' => 'files/gp/logo.png', 'extension' => 'png', 'name' => 'logo.png', 'hash' => md5_file("$project/files/gp/logo.png")]);
+file_put_contents("$project/files/gp/Mein Bericht.pdf", '%PDF-1.4');
+$report = $uuid();
+$put('tl_files', ['id' => 3, 'pid' => $folder, 'uuid' => $report, 'tstamp' => $now, 'type' => 'file', 'path' => 'files/gp/Mein Bericht.pdf', 'extension' => 'pdf', 'name' => 'Mein Bericht.pdf', 'hash' => md5_file("$project/files/gp/Mein Bericht.pdf")]);
+$db->prepare('UPDATE tl_grounding_page SET sources=? WHERE id=2')->execute([serialize([
+    ['value' => 'Handelsregister HRB 123', 'label' => ''],
+    ['value' => 'example.org/bericht', 'label' => 'Ohne Schema'],
+    ['value' => '#unten', 'label' => 'Sprung'],
+    ['value' => 'files/gp/Mein Bericht.pdf', 'label' => 'Pfad'],
+    ['value' => '{{file::' . Contao\StringUtil::binToUuid($report) . '}}', 'label' => 'Datei'],
+])]);
 $db->prepare('UPDATE tl_grounding_page SET addImage=1, singleSRC=?, size=? WHERE id=1')->execute([$file, serialize(['100', '', 'proportional'])]);
+$db->prepare('UPDATE tl_grounding_page SET sources=? WHERE id=1')->execute([serialize([
+    ['value' => 'https://example.com/report', 'label' => 'Jahresbericht'],
+    ['value' => '{{link_url::4}}', 'label' => 'Intern'],
+    ['value' => '{{link_url::5}}', 'label' => 'Verborgen'],
+    ['value' => 'javascript:alert(1)', 'label' => 'Böse'],
+    ['value' => '{{file::' . Contao\StringUtil::binToUuid($file) . '}}', 'label' => 'Logo'],
+])]);

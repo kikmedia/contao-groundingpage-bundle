@@ -2,6 +2,28 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.2.2] – 2026-11-28
+
+### Hinzugefügt
+
+- Eigenes Eingabefeld für FAQ, strukturierte Fakten und Quellen mit großen, beschrifteten Feldern und mehrzeiligen Antworten.
+- CSS-ID je Zeile, automatisch erzeugt oder von Hand eingegeben, für Direktlinks. Im FAQ-JSON-LD nennt jede Frage ihren Direktlink.
+- Quellen mit Link-Auswahl für interne Ziele.
+
+### Geändert
+
+- Interne Quellen öffnen im selben Fenster. Quellen ohne erreichbares Ziel erscheinen ohne Link und fehlen in `citation`.
+- `citation` enthält vollständige Adressen. Die Prüfung P-12 zählt auch interne Ziele. Angaben ohne Schema zählen nur, wenn sie mit `/`, `#`, `?` oder dem Dateiverzeichnis beginnen.
+- Im Quellenfeld sind nur noch Webadressen, `mailto:`, `tel:`, relative Adressen und Insert-Tags erlaubt.
+- Angepasste Templates müssen die CSS-IDs selbst ausgeben.
+
+### Behoben
+
+- Eine als `javascript:`-Adresse eingetragene Quelle wurde als anklickbarer Link ausgegeben.
+- Fragen aus geschützten FAQ-Elementen standen für alle Besucher im FAQ-JSON-LD.
+- Leerzeichen in Dateipfaden und Adressen von Quellen wurden unkodiert ausgegeben.
+- Im Hilfetext der strukturierten Fakten fehlte ein Wort, weil `<dl>` als HTML interpretiert wurde.
+
 ## [0.2.1] – 2026-11-27
 
 ### Behoben

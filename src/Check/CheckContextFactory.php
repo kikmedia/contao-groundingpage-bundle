@@ -8,8 +8,10 @@ use Contao\FilesModel;
 use Contao\PageModel;
 use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
+use Kikmedia\GroundingPageBundle\Link\LinkResolver;
 use Kikmedia\GroundingPageBundle\Review\EntryContentLoader;
 use Kikmedia\GroundingPageBundle\Review\ReviewService;
+use Kikmedia\GroundingPageBundle\Util\PlainText;
 
 class CheckContextFactory
 {
@@ -17,6 +19,7 @@ class CheckContextFactory
         private readonly Connection $connection,
         private readonly EntryContentLoader $loader,
         private readonly ReviewService $reviews,
+        private readonly LinkResolver $links,
     ) {
     }
 
@@ -28,7 +31,7 @@ class CheckContextFactory
         $page = $this->page($archiveId);
 
         return new CheckContext(
-            $entry,
+            $this->withResolvedSources($entry),
             $content['elements'],
             $this->reviews->state($entryId),
             $page,
@@ -36,6 +39,23 @@ class CheckContextFactory
             $this->isArchiveListed($archiveId),
             time(),
         );
+    }
+
+    private function withResolvedSources(array $entry): array
+    {
+        $sources = (array) StringUtil::deserialize($entry['sources'] ?? null, true);
+        $encoded = PlainText::isInputEncoded();
+
+        foreach ($sources as $index => $source) {
+            if (\is_array($source)) {
+                $link = $this->links->resolve((string) ($source['value'] ?? ''), $encoded);
+                $sources[$index]['value'] = $link?->citable ? $link->absolute : '';
+            }
+        }
+
+        $entry['sources'] = serialize($sources);
+
+        return $entry;
     }
 
     private function page(int $archiveId): array|null

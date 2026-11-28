@@ -25,8 +25,8 @@ $GLOBALS['TL_LANG']['tl_grounding_page']['definition'] = ['Definition', 'Ein bis
 $GLOBALS['TL_LANG']['tl_grounding_page']['placement'] = ['Einordnung', 'In welchem Segment/Kontext ist die Entität verortet? (optional, aber empfohlen)'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['distinction'] = ['Abgrenzung', 'Wovon unterscheidet sich die Entität eindeutig? (optional, reduziert Verwechslungsgefahr)'];
 
-$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Strukturierte Fakten', 'Attribut/Wert-Paare, die als <dl> und im JSON-LD ausgegeben werden, z. B. "Gegründet" → "2014". Kein Fließtext hier – dafür die Abschnitte weiter unten nutzen.'];
-$GLOBALS['TL_LANG']['tl_grounding_page']['sources'] = ['Quellen', 'Titel/URL-Paare als Beleg für die Fakten dieser Seite.'];
+$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Strukturierte Fakten', 'Attribut/Wert-Paare, die als Liste und im JSON-LD ausgegeben werden, z. B. "Gegründet" → "2014". Kein Fließtext hier – dafür die Abschnitte weiter unten nutzen. Über die CSS-ID lässt sich eine Zeile direkt verlinken.'];
+$GLOBALS['TL_LANG']['tl_grounding_page']['sources'] = ['Quellen', 'Belege für die Fakten dieser Seite: externe Adressen oder interne Ziele aus der Link-Auswahl. Über die CSS-ID lässt sich eine Quelle direkt verlinken.'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['relatedPages'] = ['Verwandte Entitäten', 'Andere Grounding-Pages, auf die diese Seite verweisen soll (interne Verlinkung).'];
 
 $GLOBALS['TL_LANG']['tl_grounding_page']['addImage'] = ['Bild hinzufügen', 'Optional – der Standard erfordert kein Bild.'];
@@ -80,7 +80,7 @@ $GLOBALS['TL_LANG']['tl_grounding_page']['checks'] = [
     'p8' => 'P-8: Eine Faktenprüfung ist freigegeben und aktuell.',
     'p6_alt' => 'P-6: Dem Bild fehlt in der Sprache der Weiterleitungsseite der Alt-Text.',
     'p11' => 'P-11: Die Abgrenzung fehlt.',
-    'p12' => 'P-12: Es fehlt eine Quelle oder eine Quelle hat keine http(s)-Adresse.',
+    'p12' => 'P-12: Es fehlt eine Quelle oder eine Quelle führt zu keiner erreichbaren Webadresse.',
     'p15' => 'P-15: Das Archiv hat keine Weiterleitungsseite oder ist in keinem Listen-Modul gewählt.',
     'p16' => 'P-16: Die letzte Faktenprüfung ist älter als 6 Monate.',
     'p16_late' => 'P-16: Die letzte Faktenprüfung ist älter als 12 Monate und sollte dringend wiederholt werden.',

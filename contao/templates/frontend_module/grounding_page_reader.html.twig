@@ -26,10 +26,8 @@
     <h2>{{ 'MSC.grounding_page_facts'|trans([title], 'contao_default') }}</h2>
     <dl>
       {% for fact in coreFacts %}
-        {% if fact.label|default and fact.value|default('') != '' %}
-          <dt>{{ fact.label }}</dt>
-          <dd>{{ fact.value }}</dd>
-        {% endif %}
+        <dt id="{{ fact.anchor }}">{{ fact.label }}</dt>
+        <dd>{{ fact.value }}</dd>
       {% endfor %}
     </dl>
   {% endif %}
@@ -54,9 +52,13 @@
     <h2>{{ 'MSC.grounding_page_sources'|trans([title], 'contao_default') }}</h2>
     <ul>
       {% for source in sources %}
-        {% if source.value|default %}
-          <li><a href="{{ source.value }}" rel="noreferrer noopener" target="_blank">{{ source.label|default(source.value) }}</a></li>
-        {% endif %}
+        <li id="{{ source.anchor }}">
+          {% if source.value %}
+            <a href="{{ source.value }}"{% if source.external %} rel="noreferrer noopener" target="_blank"{% endif %}>{{ source.label|default(source.value) }}</a>
+          {% else %}
+            {{ source.label }}
+          {% endif %}
+        </li>
       {% endfor %}
     </ul>
   {% endif %}

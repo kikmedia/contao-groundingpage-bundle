@@ -121,6 +121,15 @@ check('notice: stays after saving an element unchanged', str_contains($column('S
 submit($admin, $entryForm, []);
 check('notice: stays after saving the entry a second time', $shown());
 
+$stored = 's:6:"anchor";';
+submit($admin, '/contao?do=grounding_page&table=tl_content&act=edit&id=53', []);
+$items = $column('SELECT groundingPageItems FROM tl_content WHERE id=53');
+check('rows: unchanged saving adds the anchors', str_contains($items, $stored) && str_contains($column('SELECT coreFacts FROM tl_grounding_page WHERE id=50'), $stored) && str_contains($column('SELECT sources FROM tl_grounding_page WHERE id=50'), $stored), $items);
+check('rows: flags of the former input are kept', str_contains($items, 's:7:"default";'), $items);
+check('rows: notice stays after adding anchors', $shown());
+submit($admin, $entryForm, ['coreFacts' => [['value' => '2020', 'label' => 'Gegründet', 'anchor' => 'gruendung']]]);
+check('rows: notice stays after changing only the anchor', $shown() && $visitor->get('/fakt/pruefling')->contains('<dt id="gruendung">'));
+
 foreach ([
     'changed element' => ["UPDATE tl_content SET text=CONCAT(text, '<p>Neu</p>') WHERE id=50", "UPDATE tl_content SET text=REPLACE(text, '<p>Neu</p>', '') WHERE id=50"],
     'changed nested element' => ["UPDATE tl_content SET text=CONCAT(text, '<p>Neu</p>') WHERE id=52", "UPDATE tl_content SET text=REPLACE(text, '<p>Neu</p>', '') WHERE id=52"],

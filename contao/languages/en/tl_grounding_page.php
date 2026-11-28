@@ -25,8 +25,8 @@ $GLOBALS['TL_LANG']['tl_grounding_page']['definition'] = ['Definition', 'One or 
 $GLOBALS['TL_LANG']['tl_grounding_page']['placement'] = ['Placement', 'Which segment/context is the entity positioned in? (optional but recommended)'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['distinction'] = ['Distinction', 'What is the entity clearly distinguished from? (optional, reduces confusion risk)'];
 
-$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Structured facts', 'Attribute/value pairs, rendered as a <dl> and in the JSON-LD, e.g. "Founded" → "2014". No prose here – use the sections below for that.'];
-$GLOBALS['TL_LANG']['tl_grounding_page']['sources'] = ['Sources', 'Title/URL pairs backing up the facts on this page.'];
+$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Structured facts', 'Attribute/value pairs, rendered as a list and in the JSON-LD, e.g. "Founded" → "2014". No prose here – use the sections below for that. The CSS ID lets you link to a row directly.'];
+$GLOBALS['TL_LANG']['tl_grounding_page']['sources'] = ['Sources', 'Evidence for the facts on this page: external addresses or internal targets from the link picker. The CSS ID lets you link to a source directly.'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['relatedPages'] = ['Related entities', 'Other Grounding Pages this page should link to (internal linking).'];
 
 $GLOBALS['TL_LANG']['tl_grounding_page']['addImage'] = ['Add image', 'Optional – the standard does not require an image.'];
@@ -80,7 +80,7 @@ $GLOBALS['TL_LANG']['tl_grounding_page']['checks'] = [
     'p8' => 'P-8: A fact review is approved and current.',
     'p6_alt' => 'P-6: The image has no alt text in the language of the redirect page.',
     'p11' => 'P-11: The distinction is missing.',
-    'p12' => 'P-12: A source is missing or a source has no http(s) address.',
+    'p12' => 'P-12: A source is missing or a source does not lead to a reachable web address.',
     'p15' => 'P-15: The archive has no redirect page or is not selected in any list module.',
     'p16' => 'P-16: The last fact review is older than 6 months.',
     'p16_late' => 'P-16: The last fact review is older than 12 months and should be repeated urgently.',
