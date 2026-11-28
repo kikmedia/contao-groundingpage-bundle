@@ -111,7 +111,9 @@ Die ID steht an `<dt>` (Fakten, FAQ) und an `<li>` (Quellen).
 
 Als Link gelten Webadressen (`http`, `https`), `mailto:`, `tel:`, relative Adressen und die Insert-Tags der Link-Auswahl, zum Beispiel für Seiten und Dateien. Andere Angaben mit einem Doppelpunkt vor dem ersten Schrägstrich, etwa `javascript:` oder `doi:`, lehnt das Formular ab.
 
-Externe Adressen werden mit `https://` eingegeben. Beginnt eine Angabe mit `www.`, ergänzt das Bundle `https://`. Freier Text mit Leerzeichen, zum Beispiel eine Registernummer, ist kein Link. Jede andere Angabe ohne Schema gilt als relative Adresse der eigenen Website.
+Externe Adressen werden mit `https://` eingegeben. Beginnt eine Angabe mit `www.`, ergänzt das Bundle `https://`. Freier Text mit Leerzeichen, zum Beispiel eine Registernummer, ist kein Link. Jede andere Angabe ohne Schema wird als relative Adresse der eigenen Website verlinkt. In `citation` und für die Prüfung P-12 zählt eine Angabe ohne Schema nur, wenn sie mit `/`, `#`, `?` oder dem Dateiverzeichnis (`files/`) beginnt oder aus einem Insert-Tag stammt. `example.com` ohne `https://` zählt also nicht.
+
+Hat eine Quelle keinen Titel und enthält das Linkfeld freien Text mit Leerzeichen, erscheint dieser Text auf der Seite.
 
 Interne Ziele öffnen im selben Fenster, fremde Adressen in einem neuen. Ist ein Ziel nicht erreichbar, zum Beispiel eine unveröffentlichte Seite oder eine fehlende Datei, erscheint der Titel ohne Link.
 
@@ -230,7 +232,8 @@ Das Bundle liefert bewusst kein CSS. Jedes Archiv kann eine CSS-Klasse erhalten,
 - Legt ein Benutzer ohne Administratorrechte ein neues Archiv an, muss ihm dieses anschließend in den Berechtigungen freigegeben werden.
 - Der Reader setzt weder Seitentitel noch Meta-Beschreibung aus dem Eintrag.
 - Antworten im FAQ-Element sind Text ohne Formatierung.
-- Ob ein Ziel veröffentlicht ist, wird nur bei Seiten und Dateien geprüft. Links auf Nachrichten, Termine oder andere Inhalte erscheinen auch dann, wenn das Ziel noch nicht öffentlich ist.
+- Die Veröffentlichung wird nur bei Links auf Seiten geprüft, bei Dateien nur, ob es sie gibt. Zugriffsschutz und unveröffentlichte übergeordnete Seiten werden nicht berücksichtigt. Links auf Nachrichten, Termine oder andere Inhalte erscheinen auch dann, wenn das Ziel noch nicht öffentlich ist.
+- Eine CSS-ID kann einer ID des Seitenlayouts gleichen, zum Beispiel `header` oder `footer`. In diesem Fall eine eigene ID eintragen.
 - Sprachverknüpfungen (`hreflang`) werden nicht erzeugt.
 - Das Upgrade einer Installation mit Inhalten von Contao 5 auf 6 ist noch nicht getestet. Contao verlangt dafür den Weg über 5.7.
 

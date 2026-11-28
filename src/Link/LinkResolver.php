@@ -22,6 +22,7 @@ final class LinkResolver
         private readonly InsertTagParser $parser,
         private readonly ContaoFramework $framework,
         private readonly RequestStack $requestStack,
+        private readonly string $uploadPath,
     ) {
     }
 
@@ -29,7 +30,9 @@ final class LinkResolver
     {
         $value = trim(PlainText::decode($stored, $inputEncoded));
 
-        if (str_contains($value, '{{')) {
+        $fromTag = str_contains($value, '{{');
+
+        if ($fromTag) {
             $value = $this->replace($value);
         }
 
@@ -37,7 +40,14 @@ final class LinkResolver
             return null;
         }
 
-        return $this->link(1 === preg_match('~^www\.~i', $value) ? 'https://' . $value : $value);
+        $value = 1 === preg_match('~^www\.~i', $value) ? 'https://' . $value : $value;
+
+        return $this->link($value, $fromTag || $this->namesATarget($value));
+    }
+
+    private function namesATarget(string $value): bool
+    {
+        return 1 === preg_match('~^(?:[a-z][a-z0-9+.\-]*:|[/#?])~i', $value) || str_starts_with($value, $this->uploadPath . '/');
     }
 
     private function replace(string $value): string
@@ -77,29 +87,29 @@ final class LinkResolver
         return null !== $this->framework->getAdapter(FilesModel::class)->findByPk($idOrUuid);
     }
 
-    private function link(string $value): ResolvedLink
+    private function link(string $value, bool $citable): ResolvedLink
     {
         $request = $this->requestStack->getMainRequest();
 
         if (1 === preg_match('~^[a-z][a-z0-9+.\-]*:~i', $value)) {
-            return new ResolvedLink($value, $value, $this->isForeign($value, $request));
+            return new ResolvedLink($value, $value, $this->isForeign($value, $request), $citable);
         }
 
         if (null === $request) {
-            return new ResolvedLink($value, $value, false);
+            return new ResolvedLink($value, $value, false, $citable);
         }
 
         if (str_starts_with($value, '//')) {
-            return new ResolvedLink($value, $request->getScheme() . ':' . $value, $this->isForeign($value, $request));
+            return new ResolvedLink($value, $request->getScheme() . ':' . $value, $this->isForeign($value, $request), $citable);
         }
 
-        if (str_starts_with($value, '#') || str_starts_with($value, '?')) {
-            return new ResolvedLink($value, $request->getSchemeAndHttpHost() . $request->getBaseUrl() . $request->getPathInfo() . $value, false);
-        }
+        $path = match (true) {
+            str_starts_with($value, '#'), str_starts_with($value, '?') => $request->getBaseUrl() . $request->getPathInfo() . $value,
+            str_starts_with($value, '/') => $value,
+            default => $request->getBasePath() . '/' . $value,
+        };
 
-        $path = str_starts_with($value, '/') ? $value : $request->getBasePath() . '/' . $value;
-
-        return new ResolvedLink($path, $request->getSchemeAndHttpHost() . $path, false);
+        return new ResolvedLink($path, $request->getSchemeAndHttpHost() . $path, false, $citable);
     }
 
     private function isForeign(string $url, Request|null $request): bool

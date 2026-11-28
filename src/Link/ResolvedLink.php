@@ -10,6 +10,7 @@ final readonly class ResolvedLink
         public string $href,
         public string $absolute,
         public bool $external,
+        public bool $citable,
     ) {
     }
 }

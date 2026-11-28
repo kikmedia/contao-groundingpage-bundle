@@ -48,7 +48,8 @@ class CheckContextFactory
 
         foreach ($sources as $index => $source) {
             if (\is_array($source)) {
-                $sources[$index]['value'] = (string) $this->links->resolve((string) ($source['value'] ?? ''), $encoded)?->absolute;
+                $link = $this->links->resolve((string) ($source['value'] ?? ''), $encoded);
+                $sources[$index]['value'] = $link?->citable ? $link->absolute : '';
             }
         }
 

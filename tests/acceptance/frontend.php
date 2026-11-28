@@ -62,6 +62,11 @@ check('json-ld: only reachable sources are cited', ['Jahresbericht', 'Intern', '
 
 $neighbour = $visitor->get('/fakt/nachbar');
 check('reader: old review date hidden without core facts', 200 === $neighbour->status && !$neighbour->contains('2026-02-03'));
+$cited = array_column(nodeOfType(linkedData($neighbour->body), 'WebPage')['citation'] ?? [], 'url', 'name');
+check('sources: free text without a title stays visible', 1 === preg_match('~<li id="quelle">\s*Handelsregister HRB 123\s*</li>~', $neighbour->body));
+check('sources: fragment points to this page', 1 === preg_match('~<a href="/fakt/nachbar#unten">Sprung</a>~', $neighbour->body));
+check('json-ld: an address without a scheme is not cited', ['Sprung'] === array_keys($cited), json_encode($cited));
+check('faq: protected element is not public', !$reader->contains('Nur fuer Mitglieder') && !$reader->contains('nur-fuer-mitglieder'));
 
 $english = $visitor->get('/en/fact/veloen');
 check('english: 200', 200 === $english->status, "HTTP $english->status");

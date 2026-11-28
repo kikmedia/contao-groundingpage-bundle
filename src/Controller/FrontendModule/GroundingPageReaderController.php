@@ -209,7 +209,7 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
 
             $link = $this->links->resolve((string) ($source['value'] ?? ''), $encoded);
 
-            if (null === $link && '' === (string) ($source['label'] ?? '')) {
+            if (null === $link && '' === (string) ($source['label'] ?? '') && '' === $this->freeText($source, $encoded)) {
                 continue;
             }
 
@@ -225,18 +225,26 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
             $label = (string) ($row['label'] ?? '');
 
             $sources[] = [
-                'label'    => $label,
+                'label'    => '' === $label && null === $link ? $this->freeText($row, $encoded) : $label,
                 'value'    => (string) $link?->href,
                 'external' => (bool) $link?->external,
                 'anchor'   => $row['anchor'],
             ];
 
-            if (null !== $link) {
+            if ($link?->citable) {
                 $citations[] = ['name' => PlainText::decode($label, $encoded) ?: $link->absolute, 'url' => $link->absolute];
             }
         }
 
         return [$sources, $citations];
+    }
+
+    private function freeText(array $source, bool $encoded): string
+    {
+        $value = (string) ($source['value'] ?? '');
+        $text = trim(PlainText::decode($value, $encoded));
+
+        return 1 === preg_match('~\s~', $text) && !str_contains($text, '{{') ? $value : '';
     }
 
     private function collectFaqItems(\Contao\Model\Collection|null $elements, bool $encoded): array
@@ -248,7 +256,7 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $items = [];
 
         foreach ($elements as $element) {
-            if ('grounding_page_faq' === $element->type) {
+            if ('grounding_page_faq' === $element->type && Controller::isVisibleElement($element)) {
                 array_push($items, ...$this->anchors->assign(
                     'content.' . $element->id,
                     GroundingPageFaqController::extractItems($element->groundingPageItems),

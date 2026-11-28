@@ -17,6 +17,7 @@ services:
         arguments:
             $parser: '@contao.insert_tag.parser'
             $framework: '@contao.framework'
+            $uploadPath: '%contao.upload_path%'
 
     Kikmedia\GroundingPageBundle\Rows\RowsNormalizer:
         public: true

@@ -95,7 +95,14 @@ $entry(1, 'VeloNova', [
     'lastReviewed' => (string) mktime(0, 0, 0, 3, 5, 2026),
     'tstamp' => mktime(12, 0, 0, 4, 1, 2026),
 ]);
-$entry(2, 'Nachbar', ['lastReviewed' => (string) mktime(0, 0, 0, 2, 3, 2026)]);
+$entry(2, 'Nachbar', [
+    'lastReviewed' => (string) mktime(0, 0, 0, 2, 3, 2026),
+    'sources' => serialize([
+        ['value' => 'Handelsregister HRB 123', 'label' => ''],
+        ['value' => 'example.org/bericht', 'label' => 'Ohne Schema'],
+        ['value' => '#unten', 'label' => 'Sprung'],
+    ]),
+]);
 $entry(3, 'Zukunft', ['start' => (string) ($now + 86400)]);
 $entry(4, 'Abgelaufen', ['stop' => (string) ($now - 86400)]);
 $entry(5, 'Entwurf', ['published' => 0]);
@@ -113,6 +120,12 @@ $element(11, 1, 'grounding_page_faq', [
 $element(13, 1, 'grounding_page_faq', [
     'tstamp' => mktime(12, 0, 0, 4, 3, 2026),
     'groundingPageItems' => serialize([['value' => "Zeile eins\nZeile zwei & mehr", 'label' => 'Was ist das?']]),
+]);
+$element(14, 1, 'grounding_page_faq', [
+    'tstamp' => mktime(12, 0, 0, 4, 3, 2026),
+    'protected' => 1,
+    'groups' => serialize(['1']),
+    'groundingPageItems' => serialize([['value' => 'Nur intern.', 'label' => 'Nur fuer Mitglieder?']]),
 ]);
 $element(30, 20, 'text', ['text' => '<p>Geheimtext</p>']);
 

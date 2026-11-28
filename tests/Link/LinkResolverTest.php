@@ -32,7 +32,7 @@ class LinkResolverTest extends TestCase
     }
 
     #[DataProvider('targets')]
-    public function testResolvesATarget(string $stored, string|null $replaced, string $href, string $absolute, bool $external): void
+    public function testResolvesATarget(string $stored, string|null $replaced, string $href, string $absolute, bool $external, bool $citable): void
     {
         $link = $this->resolver($replaced)->resolve($stored, false);
 
@@ -40,25 +40,31 @@ class LinkResolverTest extends TestCase
         self::assertSame($href, $link->href);
         self::assertSame($absolute, $link->absolute);
         self::assertSame($external, $link->external);
+        self::assertSame($citable, $link->citable);
     }
 
     public static function targets(): iterable
     {
-        yield 'foreign address' => ['https://other.test/a?b=1&c=2', null, 'https://other.test/a?b=1&c=2', 'https://other.test/a?b=1&c=2', true];
-        yield 'own address' => ['https://EXAMPLE.com/a', null, 'https://EXAMPLE.com/a', 'https://EXAMPLE.com/a', false];
-        yield 'relative file' => ['files/a.pdf', null, '/files/a.pdf', 'https://example.com/files/a.pdf', false];
-        yield 'rooted path' => ['/de/a', null, '/de/a', 'https://example.com/de/a', false];
-        yield 'foreign host without scheme' => ['//other.test/a', null, '//other.test/a', 'https://other.test/a', true];
-        yield 'fragment of this page' => ['#sitz', null, '#sitz', 'https://example.com/fakt/velonova#sitz', false];
-        yield 'mail' => ['mailto:a@example.com', null, 'mailto:a@example.com', 'mailto:a@example.com', false];
-        yield 'page' => ['{{link_url::12}}', '/de/a?x=1&amp;y=2', '/de/a?x=1&y=2', 'https://example.com/de/a?x=1&y=2', false];
-        yield 'page with a flag' => ['{{link_url::12|urlattr}}', 'de/a', '/de/a', 'https://example.com/de/a', false];
-        yield 'page on another domain' => ['{{link_url::12}}', 'https://other.test/a', 'https://other.test/a', 'https://other.test/a', true];
-        yield 'file' => ['{{file::vorhanden}}', 'files/a.pdf', '/files/a.pdf', 'https://example.com/files/a.pdf', false];
-        yield 'news' => ['{{news_url::3}}', '/news/drei', '/news/drei', 'https://example.com/news/drei', false];
-        yield 'address without a scheme' => ['www.other.test/a', null, 'https://www.other.test/a', 'https://www.other.test/a', true];
-        yield 'own address without a scheme' => ['WWW.example.com', null, 'https://WWW.example.com', 'https://WWW.example.com', true];
-        yield 'file name with blanks' => ['files/Mein Bericht.pdf', null, '/files/Mein Bericht.pdf', 'https://example.com/files/Mein Bericht.pdf', false];
+        yield 'foreign address' => ['https://other.test/a?b=1&c=2', null, 'https://other.test/a?b=1&c=2', 'https://other.test/a?b=1&c=2', true, true];
+        yield 'own address' => ['https://EXAMPLE.com/a', null, 'https://EXAMPLE.com/a', 'https://EXAMPLE.com/a', false, true];
+        yield 'relative file' => ['files/a.pdf', null, '/files/a.pdf', 'https://example.com/files/a.pdf', false, true];
+        yield 'rooted path' => ['/de/a', null, '/de/a', 'https://example.com/de/a', false, true];
+        yield 'foreign host without scheme' => ['//other.test/a', null, '//other.test/a', 'https://other.test/a', true, true];
+        yield 'fragment of this page' => ['#sitz', null, '/fakt/velonova#sitz', 'https://example.com/fakt/velonova#sitz', false, true];
+        yield 'query of this page' => ['?seite=2', null, '/fakt/velonova?seite=2', 'https://example.com/fakt/velonova?seite=2', false, true];
+        yield 'host without a scheme' => ['example.org/bericht', null, '/example.org/bericht', 'https://example.com/example.org/bericht', false, false];
+        yield 'bare word' => ['unbekannt', null, '/unbekannt', 'https://example.com/unbekannt', false, false];
+        yield 'folder like the upload path' => ['filesystem/a', null, '/filesystem/a', 'https://example.com/filesystem/a', false, false];
+        yield 'relative address from a tag' => ['{{news_url::3}}', 'news/drei', '/news/drei', 'https://example.com/news/drei', false, true];
+        yield 'mail' => ['mailto:a@example.com', null, 'mailto:a@example.com', 'mailto:a@example.com', false, true];
+        yield 'page' => ['{{link_url::12}}', '/de/a?x=1&amp;y=2', '/de/a?x=1&y=2', 'https://example.com/de/a?x=1&y=2', false, true];
+        yield 'page with a flag' => ['{{link_url::12|urlattr}}', 'de/a', '/de/a', 'https://example.com/de/a', false, true];
+        yield 'page on another domain' => ['{{link_url::12}}', 'https://other.test/a', 'https://other.test/a', 'https://other.test/a', true, true];
+        yield 'file' => ['{{file::vorhanden}}', 'files/a.pdf', '/files/a.pdf', 'https://example.com/files/a.pdf', false, true];
+        yield 'news' => ['{{news_url::3}}', '/news/drei', '/news/drei', 'https://example.com/news/drei', false, true];
+        yield 'address without a scheme' => ['www.other.test/a', null, 'https://www.other.test/a', 'https://www.other.test/a', true, true];
+        yield 'own address without a scheme' => ['WWW.example.com', null, 'https://WWW.example.com', 'https://WWW.example.com', true, true];
+        yield 'file name with blanks' => ['files/Mein Bericht.pdf', null, '/files/Mein Bericht.pdf', 'https://example.com/files/Mein Bericht.pdf', false, true];
     }
 
     #[DataProvider('unusable')]
@@ -122,7 +128,7 @@ class LinkResolverTest extends TestCase
         $stack = new RequestStack();
         $stack->push($request ?? Request::create('https://example.com/fakt/velonova?x=1'));
 
-        return new LinkResolver($parser, $framework, $stack);
+        return new LinkResolver($parser, $framework, $stack, 'files');
     }
 
     private function page(array $data): object
