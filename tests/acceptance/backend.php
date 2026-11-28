@@ -52,6 +52,8 @@ $form = $admin->get($neighbourForm)->body;
 check('checks: web and page sources pass', str_contains($form, 'name="definition"') && !str_contains($form, 'P-12:'));
 $sources(['https://example.com/a', '{{link_url::5}}']);
 check('checks: unreachable source is named', str_contains($admin->get($neighbourForm)->body, 'P-12:'));
+$sources(['https://example.com/a', 'Handelsregister Hamburg HRB 123']);
+check('checks: free text is no web source', str_contains($admin->get($neighbourForm)->body, 'P-12:'));
 
 $column = static fn (string $query): string => (string) database()->query($query)->fetchColumn();
 $rows = static fn (string $query): array => (array) unserialize($column($query) ?: 'a:0:{}', ['allowed_classes' => false]);

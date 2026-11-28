@@ -111,6 +111,8 @@ Die ID steht an `<dt>` (Fakten, FAQ) und an `<li>` (Quellen).
 
 Als Link gelten Webadressen (`http`, `https`), `mailto:`, `tel:`, relative Adressen und die Insert-Tags der Link-Auswahl, zum Beispiel für Seiten und Dateien. Andere Angaben mit einem Doppelpunkt vor dem ersten Schrägstrich, etwa `javascript:` oder `doi:`, lehnt das Formular ab.
 
+Externe Adressen werden mit `https://` eingegeben. Beginnt eine Angabe mit `www.`, ergänzt das Bundle `https://`. Freier Text mit Leerzeichen, zum Beispiel eine Registernummer, ist kein Link. Jede andere Angabe ohne Schema gilt als relative Adresse der eigenen Website.
+
 Interne Ziele öffnen im selben Fenster, fremde Adressen in einem neuen. Ist ein Ziel nicht erreichbar, zum Beispiel eine unveröffentlichte Seite oder eine fehlende Datei, erscheint der Titel ohne Link.
 
 ## Faktenprüfung

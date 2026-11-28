@@ -56,6 +56,9 @@ class LinkResolverTest extends TestCase
         yield 'page on another domain' => ['{{link_url::12}}', 'https://other.test/a', 'https://other.test/a', 'https://other.test/a', true];
         yield 'file' => ['{{file::vorhanden}}', 'files/a.pdf', '/files/a.pdf', 'https://example.com/files/a.pdf', false];
         yield 'news' => ['{{news_url::3}}', '/news/drei', '/news/drei', 'https://example.com/news/drei', false];
+        yield 'address without a scheme' => ['www.other.test/a', null, 'https://www.other.test/a', 'https://www.other.test/a', true];
+        yield 'own address without a scheme' => ['WWW.example.com', null, 'https://WWW.example.com', 'https://WWW.example.com', true];
+        yield 'file name with blanks' => ['files/Mein Bericht.pdf', null, '/files/Mein Bericht.pdf', 'https://example.com/files/Mein Bericht.pdf', false];
     }
 
     #[DataProvider('unusable')]
@@ -68,6 +71,9 @@ class LinkResolverTest extends TestCase
     {
         yield 'empty' => ['  ', ''];
         yield 'script' => ['javascript:alert(1)', 'javascript:alert(1)'];
+        yield 'free text' => ['Handelsregister Hamburg HRB 123', ''];
+        yield 'free text with a slash' => ['Seite 4/5', ''];
+        yield 'address with trailing text' => ['www.other.test Seite 4', ''];
         yield 'nothing replaced' => ['{{news_url::99}}', ''];
         yield 'script from a tag' => ['{{env::x}}', 'javascript:x'];
         yield 'encoded script from a tag' => ['{{env::x}}', 'javascript&#58;x'];

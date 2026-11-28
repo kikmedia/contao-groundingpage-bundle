@@ -16,6 +16,8 @@ final class LinkResolver
 {
     private const CHECKED_TAGS = '~\{\{(link|link_url|file)::([^:|{}?]+)~i';
 
+    private const FREE_TEXT = '~^[^/?#:\s]*\s~';
+
     public function __construct(
         private readonly InsertTagParser $parser,
         private readonly ContaoFramework $framework,
@@ -31,11 +33,11 @@ final class LinkResolver
             $value = $this->replace($value);
         }
 
-        if ('' === $value || !LinkTarget::isAllowed($value)) {
+        if ('' === $value || 1 === preg_match(self::FREE_TEXT, $value) || !LinkTarget::isAllowed($value)) {
             return null;
         }
 
-        return $this->link($value);
+        return $this->link(1 === preg_match('~^www\.~i', $value) ? 'https://' . $value : $value);
     }
 
     private function replace(string $value): string
