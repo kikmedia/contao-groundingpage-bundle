@@ -25,7 +25,7 @@ $GLOBALS['TL_LANG']['tl_grounding_page']['definition'] = ['Definition', 'One or 
 $GLOBALS['TL_LANG']['tl_grounding_page']['placement'] = ['Placement', 'Which segment/context is the entity positioned in? (optional but recommended)'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['distinction'] = ['Distinction', 'What is the entity clearly distinguished from? (optional, reduces confusion risk)'];
 
-$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Structured facts', 'Attribute/value pairs, rendered as a <dl> and in the JSON-LD, e.g. "Founded" → "2014". No prose here – use the sections below for that. The CSS ID lets you link to a row directly.'];
+$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Structured facts', 'Attribute/value pairs, rendered as a list and in the JSON-LD, e.g. "Founded" → "2014". No prose here – use the sections below for that. The CSS ID lets you link to a row directly.'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['sources'] = ['Sources', 'Evidence for the facts on this page: external addresses or internal targets from the link picker. The CSS ID lets you link to a source directly.'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['relatedPages'] = ['Related entities', 'Other Grounding Pages this page should link to (internal linking).'];
 

@@ -20,6 +20,7 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 ### Behoben
 
 - Eine als `javascript:`-Adresse eingetragene Quelle wurde als anklickbarer Link ausgegeben.
+- Im Hilfetext der strukturierten Fakten fehlte ein Wort, weil `<dl>` als HTML interpretiert wurde.
 
 ## [0.2.1] – 2026-11-27
 

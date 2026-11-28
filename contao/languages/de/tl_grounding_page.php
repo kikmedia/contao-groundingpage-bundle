@@ -25,7 +25,7 @@ $GLOBALS['TL_LANG']['tl_grounding_page']['definition'] = ['Definition', 'Ein bis
 $GLOBALS['TL_LANG']['tl_grounding_page']['placement'] = ['Einordnung', 'In welchem Segment/Kontext ist die Entität verortet? (optional, aber empfohlen)'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['distinction'] = ['Abgrenzung', 'Wovon unterscheidet sich die Entität eindeutig? (optional, reduziert Verwechslungsgefahr)'];
 
-$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Strukturierte Fakten', 'Attribut/Wert-Paare, die als <dl> und im JSON-LD ausgegeben werden, z. B. "Gegründet" → "2014". Kein Fließtext hier – dafür die Abschnitte weiter unten nutzen. Über die CSS-ID lässt sich eine Zeile direkt verlinken.'];
+$GLOBALS['TL_LANG']['tl_grounding_page']['coreFacts'] = ['Strukturierte Fakten', 'Attribut/Wert-Paare, die als Liste und im JSON-LD ausgegeben werden, z. B. "Gegründet" → "2014". Kein Fließtext hier – dafür die Abschnitte weiter unten nutzen. Über die CSS-ID lässt sich eine Zeile direkt verlinken.'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['sources'] = ['Quellen', 'Belege für die Fakten dieser Seite: externe Adressen oder interne Ziele aus der Link-Auswahl. Über die CSS-ID lässt sich eine Quelle direkt verlinken.'];
 $GLOBALS['TL_LANG']['tl_grounding_page']['relatedPages'] = ['Verwandte Entitäten', 'Andere Grounding-Pages, auf die diese Seite verweisen soll (interne Verlinkung).'];
 

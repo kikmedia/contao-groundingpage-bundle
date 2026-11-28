@@ -36,6 +36,12 @@
             element.value = values[index];
         });
 
+        copy.querySelectorAll('[data-original-title]').forEach((element) => {
+            element.title = element.dataset.originalTitle;
+            element.removeAttribute('data-original-title');
+            element.removeAttribute('aria-describedby');
+        });
+
         return copy;
     };
 
@@ -105,7 +111,7 @@
 
         window.Backend.openModalSelector({
             id: 'tl_listing',
-            title: link.title,
+            title: link.dataset.gpTitle,
             url: `${link.href}&value=${encodeURIComponent(input.value)}`,
             callback: (table, value) => {
                 input.value = value.join(',');

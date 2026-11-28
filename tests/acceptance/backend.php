@@ -68,6 +68,8 @@ check('rows: facts and sources use the row input', 1 === $count('//input[@name="
 check('rows: link picker only on sources', 5 === $count('//a[@data-gp-picker]') && 5 === $count('//div[@id="ctrl_sources"]//a[@data-gp-picker]'));
 $picker = $form->query('//a[@data-gp-picker]')->item(0)?->getAttribute('href') ?? '';
 check('rows: link picker opens the Contao picker', str_contains($picker, 'contao/picker') && 200 === $admin->get($picker . '&popup=1')->status, $picker);
+check('rows: the picker window keeps its title', 5 === $count('//a[@data-gp-picker][@data-gp-title="Link auswählen"]'));
+check('rows: help text is shown as text', !str_contains($html, 'als <dl>') && str_contains($html, 'als Liste und im JSON-LD'));
 check('rows: script and style are part of the form', str_contains($html, 'bundles/groundingpage/rows.js') && str_contains($html, 'bundles/groundingpage/rows.css'));
 
 foreach (['rows.js', 'rows.css'] as $asset) {

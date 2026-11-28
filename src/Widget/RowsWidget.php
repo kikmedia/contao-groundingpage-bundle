@@ -139,9 +139,10 @@ class RowsWidget extends Widget
         }
 
         return sprintf(
-            '<div class="gp-link">%s<a href="%s" title="%s" data-gp-picker>%s</a></div>',
+            '<div class="gp-link">%s<a href="%s" title="%s" data-gp-picker data-gp-title="%s">%s</a></div>',
             $input,
             StringUtil::specialchars($picker),
+            $this->text('picker'),
             $this->text('picker'),
             Image::getHtml('pickpage.svg', $this->text('picker'))
         );
