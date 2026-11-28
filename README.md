@@ -113,6 +113,8 @@ Als Link gelten Webadressen (`http`, `https`), `mailto:`, `tel:`, relative Adres
 
 Externe Adressen werden mit `https://` eingegeben. Beginnt eine Angabe mit `www.`, ergänzt das Bundle `https://`. Freier Text mit Leerzeichen, zum Beispiel eine Registernummer, ist kein Link. Jede andere Angabe ohne Schema wird als relative Adresse der eigenen Website verlinkt. In `citation` und für die Prüfung P-12 zählt eine Angabe ohne Schema nur, wenn sie mit `/`, `#`, `?` oder dem Dateiverzeichnis (`files/`) beginnt oder aus einem Insert-Tag stammt. `example.com` ohne `https://` zählt also nicht.
 
+Leerzeichen in Pfaden und Adressen, zum Beispiel in `files/Mein Bericht.pdf`, gibt das Bundle als `%20` aus. Bei `tel:`-Links entfallen sie.
+
 Hat eine Quelle keinen Titel und enthält das Linkfeld freien Text mit Leerzeichen, erscheint dieser Text auf der Seite.
 
 Interne Ziele öffnen im selben Fenster, fremde Adressen in einem neuen. Ist ein Ziel nicht erreichbar, zum Beispiel eine unveröffentlichte Seite oder eine fehlende Datei, erscheint der Titel ohne Link.

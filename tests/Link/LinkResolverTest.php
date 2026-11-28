@@ -64,7 +64,13 @@ class LinkResolverTest extends TestCase
         yield 'news' => ['{{news_url::3}}', '/news/drei', '/news/drei', 'https://example.com/news/drei', false, true];
         yield 'address without a scheme' => ['www.other.test/a', null, 'https://www.other.test/a', 'https://www.other.test/a', true, true];
         yield 'own address without a scheme' => ['WWW.example.com', null, 'https://WWW.example.com', 'https://WWW.example.com', true, true];
-        yield 'file name with blanks' => ['files/Mein Bericht.pdf', null, '/files/Mein Bericht.pdf', 'https://example.com/files/Mein Bericht.pdf', false, true];
+        yield 'file name with blanks' => ['files/Mein Bericht.pdf', null, '/files/Mein%20Bericht.pdf', 'https://example.com/files/Mein%20Bericht.pdf', false, true];
+        yield 'file name with blanks from a tag' => ['{{file::vorhanden}}', 'files/Mein  Bericht.pdf', '/files/Mein%20%20Bericht.pdf', 'https://example.com/files/Mein%20%20Bericht.pdf', false, true];
+        yield 'file name with a no-break space' => ["files/Mein\u{00A0}Bericht.pdf", null, '/files/Mein%C2%A0Bericht.pdf', 'https://example.com/files/Mein%C2%A0Bericht.pdf', false, true];
+        yield 'encoded file name stays' => ['files/Mein%20Bericht.pdf', null, '/files/Mein%20Bericht.pdf', 'https://example.com/files/Mein%20Bericht.pdf', false, true];
+        yield 'foreign address with blanks' => ['https://other.test/Mein Bericht.pdf?a=b c', null, 'https://other.test/Mein%20Bericht.pdf?a=b%20c', 'https://other.test/Mein%20Bericht.pdf?a=b%20c', true, true];
+        yield 'mail subject with blanks' => ['mailto:a@example.com?subject=Hallo Welt', null, 'mailto:a@example.com?subject=Hallo%20Welt', 'mailto:a@example.com?subject=Hallo%20Welt', false, true];
+        yield 'phone number with blanks' => ['tel:+49 40 1234', null, 'tel:+49401234', 'tel:+49401234', false, true];
     }
 
     #[DataProvider('unusable')]

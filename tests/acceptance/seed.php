@@ -95,14 +95,7 @@ $entry(1, 'VeloNova', [
     'lastReviewed' => (string) mktime(0, 0, 0, 3, 5, 2026),
     'tstamp' => mktime(12, 0, 0, 4, 1, 2026),
 ]);
-$entry(2, 'Nachbar', [
-    'lastReviewed' => (string) mktime(0, 0, 0, 2, 3, 2026),
-    'sources' => serialize([
-        ['value' => 'Handelsregister HRB 123', 'label' => ''],
-        ['value' => 'example.org/bericht', 'label' => 'Ohne Schema'],
-        ['value' => '#unten', 'label' => 'Sprung'],
-    ]),
-]);
+$entry(2, 'Nachbar', ['lastReviewed' => (string) mktime(0, 0, 0, 2, 3, 2026)]);
 $entry(3, 'Zukunft', ['start' => (string) ($now + 86400)]);
 $entry(4, 'Abgelaufen', ['stop' => (string) ($now - 86400)]);
 $entry(5, 'Entwurf', ['published' => 0]);
@@ -172,6 +165,16 @@ $folder = $uuid();
 $file = $uuid();
 $put('tl_files', ['id' => 1, 'uuid' => $folder, 'tstamp' => $now, 'type' => 'folder', 'path' => 'files/gp', 'name' => 'gp']);
 $put('tl_files', ['id' => 2, 'pid' => $folder, 'uuid' => $file, 'tstamp' => $now, 'type' => 'file', 'path' => 'files/gp/logo.png', 'extension' => 'png', 'name' => 'logo.png', 'hash' => md5_file("$project/files/gp/logo.png")]);
+file_put_contents("$project/files/gp/Mein Bericht.pdf", '%PDF-1.4');
+$report = $uuid();
+$put('tl_files', ['id' => 3, 'pid' => $folder, 'uuid' => $report, 'tstamp' => $now, 'type' => 'file', 'path' => 'files/gp/Mein Bericht.pdf', 'extension' => 'pdf', 'name' => 'Mein Bericht.pdf', 'hash' => md5_file("$project/files/gp/Mein Bericht.pdf")]);
+$db->prepare('UPDATE tl_grounding_page SET sources=? WHERE id=2')->execute([serialize([
+    ['value' => 'Handelsregister HRB 123', 'label' => ''],
+    ['value' => 'example.org/bericht', 'label' => 'Ohne Schema'],
+    ['value' => '#unten', 'label' => 'Sprung'],
+    ['value' => 'files/gp/Mein Bericht.pdf', 'label' => 'Pfad'],
+    ['value' => '{{file::' . Contao\StringUtil::binToUuid($report) . '}}', 'label' => 'Datei'],
+])]);
 $db->prepare('UPDATE tl_grounding_page SET addImage=1, singleSRC=?, size=? WHERE id=1')->execute([$file, serialize(['100', '', 'proportional'])]);
 $db->prepare('UPDATE tl_grounding_page SET sources=? WHERE id=1')->execute([serialize([
     ['value' => 'https://example.com/report', 'label' => 'Jahresbericht'],

@@ -42,7 +42,18 @@ final class LinkResolver
 
         $value = 1 === preg_match('~^www\.~i', $value) ? 'https://' . $value : $value;
 
-        return $this->link($value, $fromTag || $this->namesATarget($value));
+        return $this->link($this->encodeBlanks($value), $fromTag || $this->namesATarget($value));
+    }
+
+    private function encodeBlanks(string $value): string
+    {
+        $isPhoneNumber = 0 === strncasecmp($value, 'tel:', 4);
+
+        return preg_replace_callback(
+            '~\s~u',
+            static fn (array $match): string => $isPhoneNumber ? '' : rawurlencode($match[0]),
+            $value,
+        ) ?? $value;
     }
 
     private function namesATarget(string $value): bool

@@ -65,7 +65,10 @@ check('reader: old review date hidden without core facts', 200 === $neighbour->s
 $cited = array_column(nodeOfType(linkedData($neighbour->body), 'WebPage')['citation'] ?? [], 'url', 'name');
 check('sources: free text without a title stays visible', 1 === preg_match('~<li id="quelle">\s*Handelsregister HRB 123\s*</li>~', $neighbour->body));
 check('sources: fragment points to this page', 1 === preg_match('~<a href="/fakt/nachbar#unten">Sprung</a>~', $neighbour->body));
-check('json-ld: an address without a scheme is not cited', ['Sprung'] === array_keys($cited), json_encode($cited));
+check('json-ld: an address without a scheme is not cited', ['Sprung', 'Pfad', 'Datei'] === array_keys($cited), json_encode($cited));
+check('sources: blanks in a file path are encoded', 1 === preg_match('~<a href="/files/gp/Mein%20Bericht\.pdf">Pfad</a>~', $neighbour->body));
+check('sources: blanks in a picked file are encoded', 1 === preg_match('~<a href="[^" ]*files/gp/Mein%20Bericht\.pdf[^" ]*">Datei</a>~', $neighbour->body));
+check('json-ld: file addresses without blanks', str_ends_with($cited['Pfad'] ?? '', '/files/gp/Mein%20Bericht.pdf') && str_contains($cited['Datei'] ?? '', 'files/gp/Mein%20Bericht.pdf') && !str_contains(implode('', $cited), ' '), json_encode($cited));
 check('faq: protected element is not public', !$reader->contains('Nur fuer Mitglieder') && !$reader->contains('nur-fuer-mitglieder'));
 
 $english = $visitor->get('/en/fact/veloen');
