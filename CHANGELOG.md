@@ -2,6 +2,19 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+### Sicherheit
+
+- Die `sitemap.xml` nannte Einträge, deren Leserseite zugriffsgeschützt oder auf `noindex` gesetzt ist.
+- Der Reader zeigte verwandte Einträge mit Titel und Link, obwohl deren Leserseite für den Besucher gesperrt ist.
+- „Verwandte Entitäten“ bot Redakteuren die Titel aller Einträge aller Archive an.
+- Die Archivauswahl der Frontend-Module ließ Archive zu, für die der Benutzer keine Rechte hat.
+
+### Geändert
+
+- Bei „Verwandte Entitäten“ und in der Archivauswahl der Module stehen nur noch erlaubte Archive zur Wahl. Bereits gewählte fremde Werte erscheinen mit ihrer Nummer und bleiben erhalten.
+
 ## [0.2.2] – 2026-11-28
 
 ### Hinzugefügt

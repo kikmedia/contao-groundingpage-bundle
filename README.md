@@ -17,7 +17,7 @@ Der Funktionsumfang orientiert sich an [Version 1.7](https://groundingpage.com/s
 - Direktlinks auf einzelne Fakten, Fragen und Quellen über eine CSS-ID
 - Quellen mit internen Zielen aus der Link-Auswahl oder externen Adressen
 - JSON-LD für die Entität und, falls FAQ-Elemente vorhanden sind, zusätzlich als `FAQPage`
-- Aufnahme in die `sitemap.xml` der passenden Website-Root
+- Aufnahme in die `sitemap.xml` der passenden Website-Root, außer bei geschützter Leserseite oder `noindex`
 - Prüfprotokoll je Eintrag mit sichtbarem Prüfhinweis, `reviewedBy` und `lastReviewed`
 - Prüfergebnisse im Backend und optionale Konformitätsangabe zu Version 1.7
 - Berechtigungen je Archiv sowie für Anlegen, Löschen und das Dokumentieren von Prüfungen
@@ -204,6 +204,10 @@ Administratoren dürfen alles. Für andere Benutzer wird in der Benutzergruppe f
 2. unter **Grounding-Pages** die erlaubten Archive, bei Bedarf „Neue Archive anlegen“, „Archive/Einträge löschen“ und „Prüfung dokumentieren“
 3. die erlaubten Felder der Archive und Einträge sowie die erlaubten Inhaltselemente (ohne freigegebene Felder lässt Contao nichts anlegen)
 4. ab Contao 5.7: die erlaubten Operationen (anlegen, bearbeiten, löschen) für Grounding-Page-Archive, -Einträge und Inhaltselemente
+
+Unter „Verwandte Entitäten“ und in der Archivauswahl der Frontend-Module steht nur zur Wahl, was in den erlaubten Archiven liegt. Bereits gewählte Einträge und Archive außerhalb davon erscheinen nur mit ihrer Nummer, bleiben beim Speichern erhalten und lassen sich abwählen. Beim Überschreiben mehrerer Datensätze gilt: Wird die Auswahl ersetzt, entfallen auch sie, beim Hinzufügen und Entfernen bleiben sie stehen. In der Frontend-Vorschau sieht ein Backend-Benutzer die Entwürfe aller auf der Seite ausgegebenen Archive, unabhängig von den Archivrechten.
+
+Der Reader verlinkt verwandte Einträge mit geschützter Leserseite nur für Mitglieder der freigegebenen Gruppen. Das Listen-Modul zeigt dagegen alle Einträge der ausgewählten Archive.
 
 Das Protokoll lesen darf, wer Zugriff auf das Archiv hat. Zum Dokumentieren genügt zusätzlich „Prüfung dokumentieren“, die Punkte 3 und 4 sind dafür nicht nötig.
 
