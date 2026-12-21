@@ -14,6 +14,8 @@ check('questions: chosen, visible and in order', [
     '/fakt/velonova#was-ist-das-2' => 'Was ist das?',
     '/fakt/nachbar#verschachtelt' => 'Verschachtelt?',
     '/nofakt/unsichtbar#noindexfrage' => 'Noindexfrage?',
+    '/nofakt/doppelt#gleiche-frage' => 'Gleiche Frage?',
+    '/nofakt/doppelt#zweite-2' => 'Zweite?',
 ] === $links, json_encode($links));
 check('questions: headline', $page->contains('Häufige Fragen'));
 check('questions: nothing left shows nothing', !$page->contains('Nichts da'));
@@ -23,6 +25,14 @@ foreach (array_keys($links) as $link) {
     [$path, $fragment] = explode('#', $link, 2);
     check("questions: $link meets its row", $visitor->get($path)->contains('id="' . $fragment . '"'));
 }
+
+$page = $visitor->get('/nofakt/doppelt');
+preg_match_all('~\sid="([^"]*)"~', $page->body, $ids);
+$twice = array_keys(array_filter(array_count_values($ids[1]), static fn (int $number): bool => $number > 1));
+check('anchors: every ID once, despite alias and article elements', 200 === $page->status && [] === $twice, implode(' ', $twice));
+preg_match_all('~<dt id="([^"]*)">[^<]*</dt>\s*<dd>([^<]*)</dd>~', $page->body, $rows);
+$answers = array_combine($rows[1], $rows[2]);
+check('questions: links lead to the own answer', 'Eigene Antwort.' === ($answers['gleiche-frage'] ?? '') && 'Zweite Antwort.' === ($answers['zweite-2'] ?? ''), json_encode($answers));
 
 $db->exec('UPDATE tl_grounding_page_archive SET jumpTo=21 WHERE id=5');
 $page = $visitor->get('/angebot');
@@ -76,3 +86,22 @@ check('questions: an editor can change the own rows', [['13:was-ist-das', 'Neu']
 $show = linkTo($admin->get('/contao?do=grounding_page&table=tl_content&id=2')->body, ['act=show', 'id=82']);
 $details = null === $show ? '' : $admin->get($show)->body;
 check('questions: record details list the rows', str_contains($details, '13:was-ist-das') && 0 === preg_match('~>\s*Array\b|\bArray\s*<~', $details), (string) $show);
+
+$db->exec('UPDATE tl_page SET includeCache=1, cache=3600 WHERE id=20');
+$href = static function (): string {
+    preg_match('~href="([^"]*)#noindexfrage"~', (new Browser())->get('/angebot')->body, $found);
+
+    return $found[1] ?? '';
+};
+check('questions: cache: first request', '/nofakt/unsichtbar' === $href(), $href());
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=9 WHERE id=5');
+check('questions: cache: the page is really cached', '/nofakt/unsichtbar' === $href(), $href());
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=8 WHERE id=5');
+submit($admin, '/contao?do=grounding_page&act=edit&id=5', ['jumpTo' => '9']);
+check('questions: cache: a new redirect page arrives', '/folgfakt/unsichtbar' === $href(), $href());
+submit($admin, '/contao?do=grounding_page&act=edit&id=5', ['jumpTo' => '8']);
+check('questions: cache: the old redirect page is back', '/nofakt/unsichtbar' === $href(), $href());
+submit($admin, '/contao?do=page&act=edit&id=8', ['alias' => 'ohnefakt']);
+check('questions: cache: a renamed redirect page arrives', '/ohnefakt/unsichtbar' === $href(), $href());
+submit($admin, '/contao?do=page&act=edit&id=8', ['alias' => 'nofakt']);
+$db->exec('UPDATE tl_page SET includeCache=0, cache=0 WHERE id=20');

@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Kikmedia\GroundingPageBundle\Question;
 
 use Contao\ContentModel;
+use Contao\PageModel;
 use Kikmedia\GroundingPageBundle\Anchor\Anchors;
 use Kikmedia\GroundingPageBundle\Anchor\AnchorSet;
-use Kikmedia\GroundingPageBundle\Content\ElementTree;
+use Kikmedia\GroundingPageBundle\Anchor\EntryAnchors;
 use Kikmedia\GroundingPageBundle\Controller\ContentElement\GroundingPageFaqController;
-use Kikmedia\GroundingPageBundle\Controller\FrontendModule\GroundingPageReaderController;
+use Kikmedia\GroundingPageBundle\Model\GroundingPageArchiveModel;
 use Kikmedia\GroundingPageBundle\Model\GroundingPageModel;
 use Kikmedia\GroundingPageBundle\Routing\EntryUrl;
 use Kikmedia\GroundingPageBundle\Routing\ReaderPageAccess;
@@ -20,6 +21,7 @@ class QuestionLinks
 {
     public function __construct(
         private readonly Anchors $anchors,
+        private readonly EntryAnchors $entryAnchors,
         private readonly ReaderPageAccess $pageAccess,
     ) {
     }
@@ -41,7 +43,12 @@ class QuestionLinks
             }
 
             $tags['contao.db.tl_grounding_page.' . $entryId] = true;
-            $targets[$entryId] ??= $this->targets($entryId, $inputEncoded);
+
+            if (!isset($targets[$entryId])) {
+                $targets[$entryId] = $this->targets($entryId, $inputEncoded);
+                $tags += array_fill_keys($this->addressTags($entryId), true);
+            }
+
             $target = $targets[$entryId][$reference] ?? null;
 
             if (null !== $target) {
@@ -64,6 +71,24 @@ class QuestionLinks
         return 'tl_grounding_page' === $element?->ptable ? (int) $element->pid : null;
     }
 
+    private function addressTags(int $entryId): array
+    {
+        $entry = GroundingPageModel::findById($entryId);
+        $archive = null === $entry ? null : GroundingPageArchiveModel::findById($entry->pid);
+
+        if (null === $archive) {
+            return [];
+        }
+
+        $tags = ['contao.db.tl_grounding_page_archive.' . $archive->id];
+
+        foreach (PageModel::findById($archive->jumpTo)?->loadDetails()->trail ?? [] as $pageId) {
+            $tags[] = 'contao.db.tl_page.' . $pageId;
+        }
+
+        return $tags;
+    }
+
     private function targets(int $entryId, bool $inputEncoded): array
     {
         $entry = GroundingPageModel::findPublishedMultipleByIds([$entryId])?->current();
@@ -84,19 +109,18 @@ class QuestionLinks
             return [];
         }
 
-        $page = new AnchorSet();
-        $this->anchors->claim($page, GroundingPageReaderController::extractFacts($entry->coreFacts), RowType::Fact, $inputEncoded);
         $targets = [];
 
-        foreach (ElementTree::of(ContentModel::findPublishedByPidAndTable($entry->id, 'tl_grounding_page')) as [$element, $visible]) {
-            if ('grounding_page_faq' !== $element->type || !$visible) {
+        foreach ($this->entryAnchors->claim(new AnchorSet(), $entry, $inputEncoded) as $owner => $anchors) {
+            if (!str_starts_with($owner, 'content.')) {
                 continue;
             }
 
+            $element = ContentModel::findById((int) substr($owner, \strlen('content.')));
             $items = GroundingPageFaqController::extractItems($element->groundingPageItems);
             $keys = $this->anchors->claim(new AnchorSet(), $items, RowType::Faq, $inputEncoded);
 
-            foreach ($this->anchors->claim($page, $items, RowType::Faq, $inputEncoded) as $index => $anchor) {
+            foreach ($anchors as $index => $anchor) {
                 $targets[$element->id . ':' . $keys[$index]] = ['href' => $url . '#' . $anchor, 'question' => $items[$index]['label']];
             }
         }

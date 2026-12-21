@@ -158,6 +158,19 @@ $put('tl_module', ['id' => 5, 'pid' => 1, 'tstamp' => $now, 'name' => 'reader no
 $put('tl_article', ['id' => 8, 'pid' => 8, 'sorting' => 128, 'tstamp' => $now, 'title' => 'Artikel 8', 'alias' => 'artikel-8', 'author' => $author, 'inColumn' => 'main', 'published' => 1]);
 $element(83, 8, 'module', ['ptable' => 'tl_article', 'module' => 5]);
 
+$faq = static fn (array $items): array => ['groundingPageItems' => serialize(array_map(
+    static fn (string $label, string $answer): array => ['value' => $answer, 'label' => $label],
+    array_keys($items),
+    array_values($items)
+))];
+$entry(63, 'Doppelt', ['pid' => 5]);
+$element(84, 62, 'grounding_page_faq', $faq(['Gleiche Frage?' => 'Fremde Antwort.']));
+$element(85, 63, 'alias', ['cteAlias' => 84]);
+$element(86, 63, 'grounding_page_faq', $faq(['Gleiche Frage?' => 'Eigene Antwort.', 'Zweite?' => 'Zweite Antwort.']));
+$element(87, 63, 'alias', ['cteAlias' => 86]);
+$element(88, 63, 'text', ['text' => '<p>Kennung</p>', 'cssID' => serialize(['zweite', ''])]);
+$element(89, 8, 'grounding_page_faq', ['ptable' => 'tl_article', 'sorting' => 64] + $faq(['Gleiche Frage?' => 'Artikelantwort.']));
+
 $chosen = static fn (string ...$references): string => serialize(array_map(
     static fn (string $reference): array => ['value' => $reference, 'label' => '11:was-ist-das' === $reference ? 'Kurz gefragt' : ''],
     $references
@@ -168,7 +181,7 @@ $put('tl_page', $page + ['id' => 21, 'pid' => 1, 'sorting' => 1152, 'title' => '
 $element(80, 20, 'grounding_page_questions', [
     'ptable' => 'tl_article',
     'headline' => serialize(['unit' => 'h2', 'value' => 'Häufige Fragen']),
-    'groundingPageQuestions' => $chosen('11:was-ist-das', '13:was-ist-das', '71:verschachtelt', '73:versteckt', '14:nur-fuer-mitglieder', '75:entwurfsfrage', '76:mitgliederfrage', '77:noindexfrage', '999:weg', '11:geaendert'),
+    'groundingPageQuestions' => $chosen('11:was-ist-das', '13:was-ist-das', '71:verschachtelt', '73:versteckt', '14:nur-fuer-mitglieder', '75:entwurfsfrage', '76:mitgliederfrage', '77:noindexfrage', '999:weg', '11:geaendert', '86:gleiche-frage', '86:zweite'),
 ]);
 $element(81, 20, 'grounding_page_questions', [
     'ptable' => 'tl_article',

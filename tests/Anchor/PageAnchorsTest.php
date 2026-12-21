@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\GroundingPageBundle\Tests\Anchor;
 
 use Kikmedia\GroundingPageBundle\Anchor\Anchors;
+use Kikmedia\GroundingPageBundle\Anchor\EntryAnchors;
 use Kikmedia\GroundingPageBundle\Anchor\PageAnchors;
 use Kikmedia\GroundingPageBundle\Rows\RowType;
 use Kikmedia\GroundingPageBundle\Tests\SlugMockTrait;
@@ -59,7 +60,7 @@ class PageAnchorsTest extends TestCase
     public function testStartsOverForTheNextRequest(): void
     {
         $stack = new RequestStack();
-        $anchors = new PageAnchors($stack, new Anchors($this->mockSlug()));
+        $anchors = $this->pageAnchors($stack);
         $rows = [['label' => 'X', 'value' => '1']];
 
         $stack->push(Request::create('https://example.com/'));
@@ -73,7 +74,7 @@ class PageAnchorsTest extends TestCase
     public function testSharesTheAnchorsWithSubrequests(): void
     {
         $stack = new RequestStack();
-        $anchors = new PageAnchors($stack, new Anchors($this->mockSlug()));
+        $anchors = $this->pageAnchors($stack);
         $rows = [['label' => 'X', 'value' => '1']];
 
         $stack->push(Request::create('https://example.com/'));
@@ -85,7 +86,7 @@ class PageAnchorsTest extends TestCase
 
     public function testWorksWithoutARequest(): void
     {
-        $anchors = new PageAnchors(new RequestStack(), new Anchors($this->mockSlug()));
+        $anchors = $this->pageAnchors(new RequestStack());
 
         self::assertSame(['x'], $this->assign($anchors, 'content.1', [['label' => 'X', 'value' => '1']]));
     }
@@ -95,7 +96,14 @@ class PageAnchorsTest extends TestCase
         $stack = new RequestStack();
         $stack->push(Request::create('https://example.com/'));
 
-        return new PageAnchors($stack, new Anchors($this->mockSlug()));
+        return $this->pageAnchors($stack);
+    }
+
+    private function pageAnchors(RequestStack $stack): PageAnchors
+    {
+        $anchors = new Anchors($this->mockSlug());
+
+        return new PageAnchors($stack, $anchors, new EntryAnchors($anchors));
     }
 
     private function assign(PageAnchors $anchors, string $key, array $rows): array

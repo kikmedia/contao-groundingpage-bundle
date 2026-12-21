@@ -88,6 +88,7 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $template->distinction = $entry->distinction;
 
         $encoded = PlainText::isInputEncoded();
+        $this->anchors->reserve($entry, $encoded);
         $template->coreFacts = $this->anchors->assign('facts.' . $entry->id, self::extractFacts($entry->coreFacts), RowType::Fact, $encoded);
         $template->relatedPages = $this->getRelatedPages($entry);
 
