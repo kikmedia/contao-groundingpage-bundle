@@ -8,6 +8,10 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 - Inhaltselement „Grounding-Page-Fragen“: verlinkt ausgewählte Fragen von Grounding Pages auf beliebigen Seiten, je Zeile mit optionalem eigenem Linktext. Nach dem Update die Datenbank aktualisieren (`contao:migrate`).
 
+### Behoben
+
+- IDs auf der Grounding Page bleiben eindeutig und vorhersagbar: Fakten und Fragen weichen den CSS-IDs der Inhaltselemente aus, per Alias eingebundene oder zusätzlich auf der Seite stehende FAQ-Elemente nehmen dem Eintrag keine ID mehr weg. Dadurch können sich einzelne Direktlinks ändern.
+
 ## [0.2.4] – 2026-12-21
 
 ### Behoben

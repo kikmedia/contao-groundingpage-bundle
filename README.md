@@ -103,7 +103,7 @@ Jede Zeile hat eine **CSS-ID**. Der Link darauf lautet `…/seite#css-id`.
 - Bleibt das Feld leer, entsteht die ID beim Speichern aus dem ersten Feld, aus `Was kostet das?` wird `was-kostet-das`. Ohne Bezeichnung heißt sie `frage`, `fakt` oder `quelle`.
 - Eine vorhandene ID bleibt auch bei neuem Wortlaut erhalten. Wer das Feld leert, bekommt beim Speichern eine neue.
 - Erlaubt sind Buchstaben ohne Umlaute, Ziffern, `-` und `_`, beginnend mit einem Buchstaben, höchstens 80 Zeichen. Andere Eingaben werden angepasst.
-- Doppelte IDs erhalten `-2`, `-3`, auch über mehrere Felder und Elemente einer Seite hinweg. Die erste Verwendung behält den Namen: Fakten, dann FAQ-Elemente, dann Quellen.
+- Doppelte IDs erhalten `-2`, `-3`, auch über mehrere Felder und Elemente einer Seite hinweg. Auf der Leserseite hat der Eintrag selbst Vorrang: zuerst die CSS-IDs seiner Inhaltselemente, dann Fakten, FAQ-Elemente und Quellen. Per Alias eingebundene oder zusätzlich auf der Seite stehende FAQ-Elemente bekommen die Zahl.
 - Bereits vorhandene Zeilen haben auf der Seite sofort eine ID. Gespeichert wird sie beim nächsten Speichern.
 
 Die ID steht an `<dt>` (Fakten, FAQ) und an `<li>` (Quellen).
@@ -126,9 +126,11 @@ Das Inhaltselement **Grounding-Page-Fragen** zeigt ausgewählte Fragen als Liste
 
 Je Zeile wird eine Frage gewählt. Ein **Linktext** ersetzt auf dieser Seite den Wortlaut, leer bleibt die Frage wie im Eintrag.
 
-- Zur Wahl stehen Fragen aus Einträgen, deren Archiv eine Weiterleitungsseite hat und das der Benutzer bearbeiten darf. Unveröffentlichte Einträge sind gekennzeichnet.
-- Ein Link erscheint nur, wenn Eintrag, FAQ-Element und Leserseite für den Besucher sichtbar sind. Eine Leserseite auf `noindex` wird verlinkt. Bleibt keine Frage übrig, erscheint das Element samt Überschrift nicht.
+- Zur Wahl stehen Fragen aus Einträgen, deren Archiv eine Weiterleitungsseite hat und das der Benutzer bearbeiten darf. Unveröffentlichte Einträge sowie versteckte, abgelaufene und geschützte Elemente sind gekennzeichnet. Gleichlautende Fragen eines Eintrags zeigen zusätzlich ihre CSS-ID.
+- Ein Link erscheint nur, wenn Eintrag, FAQ-Element und Leserseite für den Besucher sichtbar sind. Eine Leserseite auf `noindex` wird verlinkt, eine Seite ohne eigene Adresse wie eine Fehlerseite nicht. Bleibt keine Frage übrig, erscheint das Element samt Überschrift nicht.
 - Die Adresse folgt automatisch der Weiterleitungsseite, dem Alias und der CSS-ID. Eine Frage wird an ihrer CSS-ID wiedererkannt: Umformulieren ändert nichts, eine neue CSS-ID entfernt den Link. Die Zeile zeigt dann „Nicht wählbare Frage“ und muss neu gewählt werden.
+- Zeilen ohne gespeicherte CSS-ID, angelegt vor Version 0.2.2, werden am Wortlaut wiedererkannt. Vor der Auswahl das FAQ-Element einmal öffnen und speichern.
+- Änderungen an Eintrag, Archiv oder Leserseite erneuern den Cache der Seiten mit dem Element. Eine zeitgesteuerte Veröffentlichung („Anzeigen ab/bis“) wirkt dort erst, wenn der Cache abläuft.
 - Wird ein FAQ-Element kopiert, bleibt die Auswahl beim ursprünglichen Element.
 
 Redakteure brauchen wie bei anderen Elementen die Freigabe für das Inhaltselement und das Feld **Fragen** in ihrer Benutzergruppe.
