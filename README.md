@@ -14,6 +14,7 @@ Der Funktionsumfang orientiert sich an [Version 1.7](https://groundingpage.com/s
 - Frontend-Module **Liste** und **Reader**
 - Inhaltselemente je Eintrag für eigenständige Abschnitte
 - Inhaltselement **Grounding-Page FAQ** für Frage/Antwort-Paare
+- Inhaltselement **Grounding-Page-Fragen**, das auf beliebigen Seiten ausgewählte Fragen verlinkt
 - Direktlinks auf einzelne Fakten, Fragen und Quellen über eine CSS-ID
 - Quellen mit internen Zielen aus der Link-Auswahl oder externen Adressen
 - JSON-LD für die Entität und, falls FAQ-Elemente vorhanden sind, zusätzlich als `FAQPage`
@@ -118,6 +119,19 @@ Leerzeichen in Pfaden und Adressen, zum Beispiel in `files/Mein Bericht.pdf`, gi
 Hat eine Quelle keinen Titel und enthält das Linkfeld freien Text mit Leerzeichen, erscheint dieser Text auf der Seite.
 
 Interne Ziele öffnen im selben Fenster, fremde Adressen in einem neuen. Ist ein Ziel nicht erreichbar, zum Beispiel eine unveröffentlichte Seite oder eine fehlende Datei, erscheint der Titel ohne Link.
+
+## Fragen auf anderen Seiten verlinken
+
+Das Inhaltselement **Grounding-Page-Fragen** zeigt ausgewählte Fragen als Liste von Links, zum Beispiel unter „Häufige Fragen“ auf einer Angebotsseite. Die Antworten bleiben auf der Grounding Page, das Element erzeugt kein JSON-LD.
+
+Je Zeile wird eine Frage gewählt. Ein **Linktext** ersetzt auf dieser Seite den Wortlaut, leer bleibt die Frage wie im Eintrag.
+
+- Zur Wahl stehen Fragen aus Einträgen, deren Archiv eine Weiterleitungsseite hat und das der Benutzer bearbeiten darf. Unveröffentlichte Einträge sind gekennzeichnet.
+- Ein Link erscheint nur, wenn Eintrag, FAQ-Element und Leserseite für den Besucher sichtbar sind. Eine Leserseite auf `noindex` wird verlinkt. Bleibt keine Frage übrig, erscheint das Element samt Überschrift nicht.
+- Die Adresse folgt automatisch der Weiterleitungsseite, dem Alias und der CSS-ID. Eine Frage wird an ihrer CSS-ID wiedererkannt: Umformulieren ändert nichts, eine neue CSS-ID entfernt den Link. Die Zeile zeigt dann „Nicht wählbare Frage“ und muss neu gewählt werden.
+- Wird ein FAQ-Element kopiert, bleibt die Auswahl beim ursprünglichen Element.
+
+Redakteure brauchen wie bei anderen Elementen die Freigabe für das Inhaltselement und das Feld **Fragen** in ihrer Benutzergruppe.
 
 ## Faktenprüfung
 

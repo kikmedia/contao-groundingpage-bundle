@@ -2,6 +2,12 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Hinzugefügt
+
+- Inhaltselement „Grounding-Page-Fragen“: verlinkt ausgewählte Fragen von Grounding Pages auf beliebigen Seiten, je Zeile mit optionalem eigenem Linktext. Nach dem Update die Datenbank aktualisieren (`contao:migrate`).
+
 ## [0.2.4] – 2026-12-21
 
 ### Behoben

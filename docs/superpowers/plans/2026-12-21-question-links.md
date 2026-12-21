@@ -39,8 +39,8 @@
 - `ElementTree::of(Collection|null $elements, bool $visible = true): array` (Liste von `[ContentModel, bool]`, Vorordnung)
 - `GroundingPageReaderController::extractFacts(mixed $raw): array` (statisch)
 
-- [ ] Test `testClaimsStoredAnchorsBeforeGeneratedOnesInAGivenSet`: Zeilen `[A]`, `[B, anchor a]` → `['a-2', 'a']`; vorher belegtes `a` im Set → `['a-3', 'a-2']`
-- [ ] Rot, umsetzen, `vendor/bin/phpunit` grün, Commit
+- [x] Test `testClaimsStoredAnchorsBeforeGeneratedOnesInAGivenSet`: Zeilen `[A]`, `[B, anchor a]` → `['a-2', 'a']`; vorher belegtes `a` im Set → `['a-3', 'a-2']`
+- [x] Rot, umsetzen, `vendor/bin/phpunit` grün, Commit
 
 ### Task 2: Zeilenart „Frage“
 
@@ -48,8 +48,8 @@
 
 **Produces:** `RowType::Question`; `RowsNormalizer::normalise()` liefert für sie nur `value` und `label`
 
-- [ ] Test: `[' Kurz ', '11:was-ist-das']` bleibt getrimmt; leere Auswahl und `value` ohne Muster `^\d+:[A-Za-z0-9_-]+$` entfallen; kein `anchor`
-- [ ] Rot, umsetzen, grün, Commit
+- [x] Test: `[' Kurz ', '11:was-ist-das']` bleibt getrimmt; leere Auswahl und `value` ohne Muster `^\d+:[A-Za-z0-9_-]+$` entfallen; kein `anchor`
+- [x] Rot, umsetzen, grün, Commit
 
 ### Task 3: Katalog der wählbaren Fragen
 
@@ -59,8 +59,8 @@
 
 **Produces:** `QuestionCatalog::options(): array` (Gruppenname => [Referenz => Frage als Klartext])
 
-- [ ] Tests: nur Archive mit `jumpTo` und `EDIT_ARCHIVE`; Fragen aus verschachtelten Elementen; unveröffentlichter Eintrag mit Zusatz `MSC.grounding_page_unpublished`; Zeilen ohne Antwort fehlen; Schlüssel wie gespeicherte CSS-ID, sonst gebildet
-- [ ] Rot, umsetzen, grün, Commit
+- [x] Tests: nur Archive mit `jumpTo` und `EDIT_ARCHIVE`; Fragen aus verschachtelten Elementen; unveröffentlichter Eintrag mit Zusatz `MSC.grounding_page_unpublished`; Zeilen ohne Antwort fehlen; Schlüssel wie gespeicherte CSS-ID, sonst gebildet
+- [x] Rot, umsetzen, grün, Commit
 
 ### Task 4: Eingabe im Backend
 
@@ -68,9 +68,9 @@
 
 **Consumes:** `QuestionCatalog::options()`
 
-- [ ] Abnahme: Administrator sieht `<optgroup>` je Eintrag; Redakteur sieht keine fremden Fragen oder Titel; gewählte fremde Referenz steht als „nicht wählbar (Referenz)“ da und übersteht unverändertes Speichern; eine neu eingeschmuggelte fremde Referenz wird nicht gespeichert; Linktext wird gespeichert
-- [ ] Rot, umsetzen: `<select class="tl_select">` mit Leeroption; Server lehnt Werte ab, die weder im Katalog noch schon gespeichert sind (Fehler `question_unknown`); ohne Archiv mit Weiterleitungsseite ein Hinweistext; `rows.js` kommt ohne ID-Feld aus
-- [ ] Grün, Commit
+- [x] Abnahme: Administrator sieht `<optgroup>` je Eintrag; Redakteur sieht keine fremden Fragen oder Titel; gewählte fremde Referenz steht als „nicht wählbar (Referenz)“ da und übersteht unverändertes Speichern; eine neu eingeschmuggelte fremde Referenz wird nicht gespeichert; Linktext wird gespeichert
+- [x] Rot, umsetzen: `<select class="tl_select">` mit Leeroption; Server lehnt Werte ab, die weder im Katalog noch schon gespeichert sind (Fehler `question_unknown`); ohne Archiv mit Weiterleitungsseite ein Hinweistext; `rows.js` kommt ohne ID-Feld aus
+- [x] Grün, Commit
 
 ### Task 5: Ausgabe
 
@@ -80,12 +80,12 @@
 
 **Produces:** `QuestionLinks::resolve(array $rows, bool $inputEncoded): array{links: list<array{href: string, title: string}>, tags: list<string>}`
 
-- [ ] Abnahme auf einer normalen Seite: eigener Linktext; Wortlaut ohne Linktext; `#was-ist-das-2` für das zweite Element; Frage aus Elementgruppe; keine Links für versteckte, geschützte, unveröffentlichte, gelöschte Ziele und geschützte Leserseite; `noindex`-Leserseite bleibt; jedes `href` trifft eine ID der Leserseite; Element ohne gültige Frage erscheint samt Überschrift nicht
-- [ ] Rot, umsetzen, grün, Commit
+- [x] Abnahme auf einer normalen Seite: eigener Linktext; Wortlaut ohne Linktext; `#was-ist-das-2` für das zweite Element; Frage aus Elementgruppe; keine Links für versteckte, geschützte, unveröffentlichte, gelöschte Ziele und geschützte Leserseite; `noindex`-Leserseite bleibt; jedes `href` trifft eine ID der Leserseite; Element ohne gültige Frage erscheint samt Überschrift nicht
+- [x] Rot, umsetzen, grün, Commit
 
 ### Task 6: Dokumentation und Abschluss
 
 **Files:** Modify `README.md`, `CHANGELOG.md`
 
-- [ ] README-Abschnitt unter „Fakten, Quellen und FAQ eingeben“, CHANGELOG `[Unreleased]`
-- [ ] Alle Prüfbefehle, Durchsicht des gesamten Diffs, Push, Pull Request, Auto-fix
+- [x] README-Abschnitt unter „Fakten, Quellen und FAQ eingeben“, CHANGELOG `[Unreleased]`
+- [x] Alle Prüfbefehle, Durchsicht des gesamten Diffs, Push, Pull Request, Auto-fix
