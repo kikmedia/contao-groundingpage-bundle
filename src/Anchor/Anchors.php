@@ -45,6 +45,8 @@ final class Anchors
             }
         }
 
+        ksort($assigned);
+
         return $assigned;
     }
 
