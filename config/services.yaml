@@ -22,6 +22,9 @@ services:
     Kikmedia\GroundingPageBundle\Rows\RowsNormalizer:
         public: true
 
+    Kikmedia\GroundingPageBundle\Question\QuestionCatalog:
+        public: true
+
     Kikmedia\GroundingPageBundle\Review\ReviewService:
         arguments:
             $cacheManager: '@?fos_http_cache.cache_manager'

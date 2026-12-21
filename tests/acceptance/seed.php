@@ -32,8 +32,8 @@ $put('tl_user_group', [
     'name' => 'Redaktion',
     'modules' => serialize(['grounding_page']),
     'groundingPages' => serialize(['1']),
-    'alexf' => serialize(['tl_grounding_page::title', 'tl_grounding_page::definition']),
-    'elements' => serialize(['text', 'grounding_page_faq']),
+    'alexf' => serialize(['tl_grounding_page::title', 'tl_grounding_page::definition', 'tl_content::groundingPageQuestions']),
+    'elements' => serialize(['text', 'grounding_page_faq', 'grounding_page_questions']),
 ]);
 
 if (hasColumn($db, 'tl_user_group', 'cud')) {
@@ -144,6 +144,53 @@ $element(73, 72, 'grounding_page_faq', [
     'ptable' => 'tl_content',
     'tstamp' => mktime(12, 0, 0, 4, 2, 2026),
     'groundingPageItems' => serialize([['value' => 'Nein.', 'label' => 'Versteckt?']]),
+]);
+
+$question = static fn (int $id, int $entryId, string $label) => $element($id, $entryId, 'grounding_page_faq', [
+    'tstamp' => mktime(12, 0, 0, 4, 2, 2026),
+    'groundingPageItems' => serialize([['value' => 'Antwort.', 'label' => $label]]),
+]);
+$question(75, 5, 'Entwurfsfrage?');
+$question(76, 60, 'Mitgliederfrage?');
+$question(77, 61, 'Noindexfrage?');
+$question(78, 21, 'Ohne Zielseite?');
+$put('tl_module', ['id' => 5, 'pid' => 1, 'tstamp' => $now, 'name' => 'reader noindex', 'type' => 'grounding_page_reader', 'grounding_page_archives' => serialize(['5'])]);
+$put('tl_article', ['id' => 8, 'pid' => 8, 'sorting' => 128, 'tstamp' => $now, 'title' => 'Artikel 8', 'alias' => 'artikel-8', 'author' => $author, 'inColumn' => 'main', 'published' => 1]);
+$element(83, 8, 'module', ['ptable' => 'tl_article', 'module' => 5]);
+
+$faq = static fn (array $items): array => ['groundingPageItems' => serialize(array_map(
+    static fn (string $label, string $answer): array => ['value' => $answer, 'label' => $label],
+    array_keys($items),
+    array_values($items)
+))];
+$entry(63, 'Doppelt', ['pid' => 5]);
+$element(84, 62, 'grounding_page_faq', $faq(['Gleiche Frage?' => 'Fremde Antwort.']));
+$element(85, 63, 'alias', ['cteAlias' => 84]);
+$element(86, 63, 'grounding_page_faq', $faq(['Gleiche Frage?' => 'Eigene Antwort.', 'Zweite?' => 'Zweite Antwort.']));
+$element(87, 63, 'alias', ['cteAlias' => 86]);
+$element(88, 63, 'text', ['text' => '<p>Kennung</p>', 'cssID' => serialize(['zweite', ''])]);
+$element(89, 8, 'grounding_page_faq', ['ptable' => 'tl_article', 'sorting' => 64] + $faq(['Gleiche Frage?' => 'Artikelantwort.']));
+
+$chosen = static fn (string ...$references): string => serialize(array_map(
+    static fn (string $reference): array => ['value' => $reference, 'label' => '11:was-ist-das' === $reference ? 'Kurz gefragt' : ''],
+    $references
+));
+$put('tl_page', $page + ['id' => 20, 'pid' => 1, 'sorting' => 1024, 'title' => 'Angebot', 'alias' => 'angebot', 'type' => 'regular']);
+$put('tl_article', ['id' => 20, 'pid' => 20, 'sorting' => 128, 'tstamp' => $now, 'title' => 'Angebot', 'alias' => 'artikel-20', 'author' => $author, 'inColumn' => 'main', 'published' => 1]);
+$put('tl_page', $page + ['id' => 21, 'pid' => 1, 'sorting' => 1152, 'title' => 'Wartung', 'alias' => 'wartung', 'type' => 'error_503']);
+$element(80, 20, 'grounding_page_questions', [
+    'ptable' => 'tl_article',
+    'headline' => serialize(['unit' => 'h2', 'value' => 'Häufige Fragen']),
+    'groundingPageQuestions' => $chosen('11:was-ist-das', '13:was-ist-das', '71:verschachtelt', '73:versteckt', '14:nur-fuer-mitglieder', '75:entwurfsfrage', '76:mitgliederfrage', '77:noindexfrage', '999:weg', '11:geaendert', '86:gleiche-frage', '86:zweite'),
+]);
+$element(81, 20, 'grounding_page_questions', [
+    'ptable' => 'tl_article',
+    'headline' => serialize(['unit' => 'h2', 'value' => 'Nichts da']),
+    'groundingPageQuestions' => $chosen('999:weg', '75:entwurfsfrage'),
+]);
+$element(82, 2, 'grounding_page_questions', [
+    'tstamp' => mktime(12, 0, 0, 4, 2, 2026),
+    'groundingPageQuestions' => $chosen('11:was-ist-das', '76:mitgliederfrage'),
 ]);
 
 $entry(50, 'Pruefling', [

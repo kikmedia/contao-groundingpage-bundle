@@ -13,6 +13,8 @@ final class RowsNormalizer
 {
     private const FLAGS = ['default', 'group'];
 
+    private const REFERENCE = '~^\d+:[A-Za-z0-9_-]+$~D';
+
     public function __construct(private readonly Anchors $anchors)
     {
     }
@@ -29,6 +31,14 @@ final class RowsNormalizer
 
             $label = self::text($row['label'] ?? '');
             $value = self::text($row['value'] ?? '');
+
+            if (RowType::Question === $type) {
+                if (1 === preg_match(self::REFERENCE, $value)) {
+                    $rows[] = ['value' => $value, 'label' => $label];
+                }
+
+                continue;
+            }
 
             if ('' === $label && '' === $value) {
                 continue;
@@ -47,6 +57,10 @@ final class RowsNormalizer
             }
 
             $rows[] = $kept;
+        }
+
+        if (RowType::Question === $type) {
+            return new RowsResult($rows, []);
         }
 
         $set = new AnchorSet();

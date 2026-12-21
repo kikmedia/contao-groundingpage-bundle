@@ -13,7 +13,8 @@
 }
 
 .gp-rows .gp-field .tl_text,
-.gp-rows .gp-field .tl_textarea {
+.gp-rows .gp-field .tl_textarea,
+.gp-rows .gp-field .tl_select {
     box-sizing: border-box;
     width: 100%;
     margin: 0;

@@ -1,0 +1,9 @@
+{% extends "@Contao/content_element/_base.html.twig" %}
+
+{% block content %}
+  <ul>
+    {% for question in questions %}
+      <li><a href="{{ question.href }}">{{ question.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endblock %}

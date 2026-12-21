@@ -7,6 +7,7 @@ namespace Kikmedia\GroundingPageBundle\Tests\Anchor;
 use Contao\CoreBundle\Slug\Slug;
 use Kikmedia\GroundingPageBundle\Anchor\Anchors;
 use Kikmedia\GroundingPageBundle\Anchor\AnchorSet;
+use Kikmedia\GroundingPageBundle\Rows\RowType;
 use Kikmedia\GroundingPageBundle\Tests\SlugMockTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -14,6 +15,19 @@ use PHPUnit\Framework\TestCase;
 class AnchorsTest extends TestCase
 {
     use SlugMockTrait;
+
+    public function testClaimsStoredAnchorsBeforeGeneratedOnesInAGivenSet(): void
+    {
+        $anchors = new Anchors($this->mockSlug());
+        $rows = [['label' => 'A'], ['label' => 'B', 'anchor' => 'a']];
+
+        self::assertSame(['a-2', 'a'], $anchors->claim(new AnchorSet(), $rows, RowType::Faq, false));
+
+        $set = new AnchorSet();
+        $set->claim('a');
+
+        self::assertSame(['a-3', 'a-2'], $anchors->claim($set, $rows, RowType::Faq, false));
+    }
 
     #[DataProvider('manualInput')]
     public function testSanitizesManualInput(string $input, string $expected): void

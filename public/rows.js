@@ -68,7 +68,12 @@
         copy(list, row) {
             const copy = copyOf(row);
 
-            field(copy, 'anchor').value = '';
+            const anchor = field(copy, 'anchor');
+
+            if (anchor) {
+                anchor.value = '';
+            }
+
             row.after(copy);
 
             return field(copy, 'label');

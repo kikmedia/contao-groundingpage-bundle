@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Kikmedia\GroundingPageBundle\Anchor;
 
+use Contao\Input;
+use Contao\PageModel;
+use Kikmedia\GroundingPageBundle\Model\GroundingPageArchiveModel;
+use Kikmedia\GroundingPageBundle\Model\GroundingPageModel;
 use Kikmedia\GroundingPageBundle\Rows\RowType;
-use Kikmedia\GroundingPageBundle\Util\PlainText;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -16,17 +19,30 @@ final class PageAnchors
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly Anchors $anchors,
+        private readonly EntryAnchors $entryAnchors,
     ) {
+    }
+
+    public function reserve(GroundingPageModel $entry, bool $inputEncoded): void
+    {
+        $request = $this->requestStack->getMainRequest();
+        $state = $this->state($request, $inputEncoded);
+
+        if (!isset($state['assigned']['facts.' . $entry->id])) {
+            $state['assigned'] += $this->entryAnchors->claim($state['set'], $entry, $inputEncoded);
+        }
+
+        $request?->attributes->set(self::ATTRIBUTE, $state);
     }
 
     public function assign(string $key, array $rows, RowType $type, bool $inputEncoded): array
     {
         $request = $this->requestStack->getMainRequest();
-        $state = $this->state($request);
+        $state = $this->state($request, $inputEncoded);
         $assigned = $state['assigned'][$key] ?? null;
 
         if (null === $assigned) {
-            $assigned = $this->claim($state['set'], $rows, $type, $inputEncoded);
+            $assigned = $this->anchors->claim($state['set'], $rows, $type, $inputEncoded);
             $state['assigned'][$key] = $assigned;
             $request?->attributes->set(self::ATTRIBUTE, $state);
         }
@@ -38,30 +54,36 @@ final class PageAnchors
         return $rows;
     }
 
-    private function state(Request|null $request): array
+    private function state(Request|null $request, bool $inputEncoded): array
     {
-        return $request?->attributes->get(self::ATTRIBUTE) ?? ['set' => new AnchorSet(), 'assigned' => []];
+        $state = $request?->attributes->get(self::ATTRIBUTE);
+
+        if (null !== $state) {
+            return $state;
+        }
+
+        $set = new AnchorSet();
+        $entry = $this->requestedEntry($request);
+
+        return ['set' => $set, 'assigned' => null === $entry ? [] : $this->entryAnchors->claim($set, $entry, $inputEncoded)];
     }
 
-    private function claim(AnchorSet $set, array $rows, RowType $type, bool $inputEncoded): array
+    private function requestedEntry(Request|null $request): GroundingPageModel|null
     {
-        $assigned = [];
+        $page = $request?->attributes->get('pageModel');
 
-        foreach ($rows as $index => $row) {
-            $stored = $this->anchors->sanitize(PlainText::decode($row['anchor'] ?? '', $inputEncoded));
-
-            if ('' !== $stored) {
-                $assigned[$index] = $set->claim($stored);
-            }
+        if (!$page instanceof PageModel) {
+            return null;
         }
 
-        foreach ($rows as $index => $row) {
-            if (!isset($assigned[$index])) {
-                $label = PlainText::decode($row['label'] ?? '', $inputEncoded);
-                $assigned[$index] = $set->claim($this->anchors->fromLabel($label, $type->fallbackAnchor()));
-            }
+        $alias = Input::get('auto_item', false, true);
+
+        if (null === $alias) {
+            return null;
         }
 
-        return $assigned;
+        $archiveIds = GroundingPageArchiveModel::findBy('jumpTo', $page->id)?->fetchEach('id') ?? [];
+
+        return GroundingPageModel::findPublishedByIdOrAlias((string) $alias, $archiveIds);
     }
 }

@@ -21,6 +21,7 @@ use Contao\StringUtil;
 use Kikmedia\GroundingPageBundle\Anchor\PageAnchors;
 use Kikmedia\GroundingPageBundle\Check\CheckContextFactory;
 use Kikmedia\GroundingPageBundle\Check\ConformityChecks;
+use Kikmedia\GroundingPageBundle\Content\ElementTree;
 use Kikmedia\GroundingPageBundle\Controller\ContentElement\GroundingPageFaqController;
 use Kikmedia\GroundingPageBundle\Link\LinkResolver;
 use Kikmedia\GroundingPageBundle\Model\GroundingPageArchiveModel;
@@ -87,7 +88,8 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $template->distinction = $entry->distinction;
 
         $encoded = PlainText::isInputEncoded();
-        $template->coreFacts = $this->anchors->assign('facts.' . $entry->id, $this->facts($entry), RowType::Fact, $encoded);
+        $this->anchors->reserve($entry, $encoded);
+        $template->coreFacts = $this->anchors->assign('facts.' . $entry->id, self::extractFacts($entry->coreFacts), RowType::Fact, $encoded);
         $template->relatedPages = $this->getRelatedPages($entry);
 
         $review = $this->review((int) $entry->id);
@@ -104,7 +106,7 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $elements = ContentModel::findPublishedByPidAndTable($entry->id, 'tl_grounding_page');
         $template->content = $this->renderContentElements($elements);
 
-        $tree = $this->tree($elements);
+        $tree = ElementTree::of($elements);
         $modified = $this->lastModified($entry, $tree);
         $template->lastModified = $modified ? Date::parse(Config::get('dateFormat'), $modified) : '';
         $template->lastModifiedIso = $modified ? date('Y-m-d', $modified) : '';
@@ -169,20 +171,6 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         }
     }
 
-    private function tree(\Contao\Model\Collection|null $elements, bool $visible = true): array
-    {
-        $tree = [];
-
-        foreach ($elements ?? [] as $element) {
-            $shown = $visible && Controller::isVisibleElement($element);
-            $tree[] = [$element, $shown];
-            $children = ContentModel::findPublishedByPidAndTable($element->id, 'tl_content');
-            array_push($tree, ...$this->tree($children, $shown));
-        }
-
-        return $tree;
-    }
-
     private function lastModified(GroundingPageModel $entry, array $tree): int
     {
         $timestamps = [(int) $entry->tstamp];
@@ -207,10 +195,10 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         return $buffer;
     }
 
-    private function facts(GroundingPageModel $entry): array
+    public static function extractFacts(mixed $raw): array
     {
         return array_values(array_filter(
-            (array) StringUtil::deserialize($entry->coreFacts, true),
+            (array) StringUtil::deserialize($raw, true),
             static fn (mixed $fact): bool => \is_array($fact) && !empty($fact['label']) && '' !== (string) ($fact['value'] ?? '')
         ));
     }

@@ -33,7 +33,17 @@ $GLOBALS['TL_LANG']['MSC']['grounding_page_related'] = 'Verwandt:';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_review_notice'] = 'Fakten geprüft von %s · Zuletzt von einem Menschen geprüft: %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_modified'] = 'Zuletzt aktualisiert';
 
+$GLOBALS['TL_LANG']['MSC']['grounding_page_unpublished'] = '%s (unveröffentlicht)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_hidden'] = '%s (ausgeblendet)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_protected'] = '%s (geschützt)';
+
 $GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
+    'question_label' => 'Linktext',
+    'question_value' => 'Frage',
+    'question_hint' => 'leer = Wortlaut der Frage',
+    'question_none' => '-',
+    'question_unavailable' => 'Nicht wählbare Frage (%s)',
+    'question_empty' => 'Keine Frage wählbar. Nötig ist ein Archiv mit Weiterleitungsseite und einem FAQ-Element in einem Eintrag.',
     'faq_label' => 'Frage',
     'faq_value' => 'Antwort',
     'fact_label' => 'Attribut',
@@ -51,5 +61,6 @@ $GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
 ];
 
 $GLOBALS['TL_LANG']['ERR']['groundingPageRows'] = [
+    'question_unknown' => 'Diese Frage steht nicht zur Wahl.',
     'link_scheme' => 'Als Link erlaubt sind Webadressen (http, https), mailto:, tel:, relative Adressen und die Insert-Tags der Link-Auswahl.',
 ];

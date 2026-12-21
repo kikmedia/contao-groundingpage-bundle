@@ -33,7 +33,17 @@ $GLOBALS['TL_LANG']['MSC']['grounding_page_related'] = 'Related:';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_review_notice'] = 'Facts checked by %s · Last reviewed by a human: %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_modified'] = 'Last updated';
 
+$GLOBALS['TL_LANG']['MSC']['grounding_page_unpublished'] = '%s (unpublished)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_hidden'] = '%s (hidden)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_protected'] = '%s (protected)';
+
 $GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
+    'question_label' => 'Link text',
+    'question_value' => 'Question',
+    'question_hint' => 'empty = wording of the question',
+    'question_none' => '-',
+    'question_unavailable' => 'Question not available (%s)',
+    'question_empty' => 'No question available. An archive with a redirect page and an FAQ element in one of its entries is needed.',
     'faq_label' => 'Question',
     'faq_value' => 'Answer',
     'fact_label' => 'Attribute',
@@ -51,5 +61,6 @@ $GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
 ];
 
 $GLOBALS['TL_LANG']['ERR']['groundingPageRows'] = [
+    'question_unknown' => 'This question is not available.',
     'link_scheme' => 'Allowed links are web addresses (http, https), mailto:, tel:, relative addresses and the insert tags of the link picker.',
 ];
