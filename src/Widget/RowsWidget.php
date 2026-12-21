@@ -8,6 +8,7 @@ use Contao\Image;
 use Contao\StringUtil;
 use Contao\System;
 use Contao\Widget;
+use Kikmedia\GroundingPageBundle\Question\QuestionCatalog;
 use Kikmedia\GroundingPageBundle\Rows\RowsNormalizer;
 use Kikmedia\GroundingPageBundle\Rows\RowType;
 use Kikmedia\GroundingPageBundle\Util\PlainText;
@@ -35,8 +36,13 @@ class RowsWidget extends Widget
         $result = System::getContainer()
             ->get(RowsNormalizer::class)
             ->normalise((array) $this->validator($posted), $this->rowType(), PlainText::isInputEncoded());
+        $errors = $result->errors;
 
-        foreach ($result->errors as $error) {
+        if (RowType::Question === $this->rowType() && $this->addsUnknownQuestion($result->rows)) {
+            $errors[] = 'question_unknown';
+        }
+
+        foreach ($errors as $error) {
             $this->addError($GLOBALS['TL_LANG']['ERR']['groundingPageRows'][$error]);
         }
 
@@ -50,11 +56,14 @@ class RowsWidget extends Widget
 
         $type = $this->rowType();
         $picker = RowType::Source === $type ? $this->pickerUrl() : null;
+        $questions = RowType::Question === $type ? $this->questions() : [];
         $rows = array_values(array_filter(StringUtil::deserialize($this->varValue, true), \is_array(...))) ?: [[]];
-        $html = '';
+        $html = RowType::Question === $type && [] === $questions
+            ? sprintf('<p class="tl_info">%s</p>', $this->text('question_empty'))
+            : '';
 
         foreach ($rows as $index => $row) {
-            $html .= $this->row($type, $index, $row, $picker);
+            $html .= $this->row($type, $index, $row, $picker, $questions);
         }
 
         return sprintf(
@@ -71,7 +80,48 @@ class RowsWidget extends Widget
         return RowType::from((string) ($this->arrConfiguration['rowType'] ?? 'fact'));
     }
 
-    private function row(RowType $type, int $index, array $row, string|null $picker): string
+    private function questions(): array
+    {
+        return System::getContainer()->get(QuestionCatalog::class)->options();
+    }
+
+    private function addsUnknownQuestion(array $rows): bool
+    {
+        $offered = array_keys(array_merge(...array_values($this->questions())));
+        $stored = array_column(array_filter(StringUtil::deserialize($this->varValue, true), \is_array(...)), 'value');
+
+        return [] !== array_diff(array_column($rows, 'value'), $offered, $stored);
+    }
+
+    private function questionSelect(int $index, string $value, array $questions): string
+    {
+        $options = sprintf('<option value="">%s</option>', $this->text('question_none'));
+        $known = '' === $value;
+
+        foreach ($questions as $entry => $choices) {
+            $group = '';
+
+            foreach ($choices as $reference => $question) {
+                $selected = (string) $reference === $value;
+                $known = $known || $selected;
+                $group .= sprintf('<option value="%s"%s>%s</option>', $reference, $selected ? ' selected' : '', self::specialcharsValue($question));
+            }
+
+            $options .= sprintf('<optgroup label="%s">%s</optgroup>', self::specialcharsValue((string) $entry), $group);
+        }
+
+        if (!$known) {
+            $options .= sprintf(
+                '<option value="%s" selected>%s</option>',
+                self::specialcharsValue($value),
+                sprintf($this->text('question_unavailable'), self::specialcharsValue($value))
+            );
+        }
+
+        return sprintf('<select %s class="tl_select">%s</select>', $this->attributes($index, 'value'), $options);
+    }
+
+    private function row(RowType $type, int $index, array $row, string|null $picker, array $questions): string
     {
         $label = (string) ($row['label'] ?? '');
         $value = (string) ($row['value'] ?? '');
@@ -80,11 +130,19 @@ class RowsWidget extends Widget
             RowType::Faq => sprintf('<textarea %s class="tl_textarea" rows="5" cols="80">%s</textarea>', $this->attributes($index, 'value'), self::specialcharsValue($value)),
             RowType::Fact => $this->input($index, 'value', $value),
             RowType::Source => $this->linkInput($index, $value, $picker),
+            RowType::Question => $this->questionSelect($index, $value, $questions),
         };
 
-        $html = $this->field($index, 'label', $this->text($type->value . '_label'), $this->input($index, 'label', $label))
-            . $this->field($index, 'value', $this->text($type->value . '_value'), $control)
-            . $this->field($index, 'anchor', $this->text('anchor'), $this->input($index, 'anchor', (string) ($row['anchor'] ?? ''), $this->text('anchor_hint')));
+        $hint = RowType::Question === $type ? $this->text('question_hint') : '';
+        $fields = [
+            'label' => $this->field($index, 'label', $this->text($type->value . '_label'), $this->input($index, 'label', $label, $hint)),
+            'value' => $this->field($index, 'value', $this->text($type->value . '_value'), $control),
+        ];
+
+        $html = RowType::Question === $type
+            ? $fields['value'] . $fields['label']
+            : $fields['label'] . $fields['value']
+                . $this->field($index, 'anchor', $this->text('anchor'), $this->input($index, 'anchor', (string) ($row['anchor'] ?? ''), $this->text('anchor_hint')));
 
         foreach (self::FLAGS as $flag) {
             if (!empty($row[$flag])) {
