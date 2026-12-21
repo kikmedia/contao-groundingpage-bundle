@@ -9,6 +9,7 @@ enum RowType: string
     case Faq = 'faq';
     case Fact = 'fact';
     case Source = 'source';
+    case Question = 'question';
 
     public function fallbackAnchor(): string
     {
@@ -16,6 +17,7 @@ enum RowType: string
             self::Faq => 'frage',
             self::Fact => 'fakt',
             self::Source => 'quelle',
+            self::Question => 'frage',
         };
     }
 }

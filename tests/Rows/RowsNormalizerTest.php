@@ -31,6 +31,23 @@ class RowsNormalizerTest extends TestCase
         self::assertSame([], $result->errors);
     }
 
+    public function testKeepsAChosenQuestionWithoutAnAnchor(): void
+    {
+        $result = $this->normalizer()->normalise([
+            ['value' => ' 11:was-ist-das ', 'label' => ' Kurz ', 'anchor' => 'x'],
+            ['value' => '13:Eigene_ID', 'label' => ''],
+            ['value' => '', 'label' => 'ohne Auswahl'],
+            ['value' => '11', 'label' => ''],
+            ['value' => '11:a b', 'label' => ''],
+        ], RowType::Question, false);
+
+        self::assertSame([
+            ['value' => '11:was-ist-das', 'label' => 'Kurz'],
+            ['value' => '13:Eigene_ID', 'label' => ''],
+        ], $result->rows);
+        self::assertSame([], $result->errors);
+    }
+
     public function testUsesOneKindOfLineBreak(): void
     {
         $rows = $this->normalizer()->normalise([['label' => 'a', 'value' => "eins\r\nzwei\rdrei"]], RowType::Faq, false)->rows;
