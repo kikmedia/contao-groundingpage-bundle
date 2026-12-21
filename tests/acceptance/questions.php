@@ -39,6 +39,14 @@ $page = $visitor->get('/angebot');
 check('questions: a target without address drops only its link', 200 === $page->status && $page->contains('href="/fakt/velonova#was-ist-das"') && !$page->contains('noindexfrage'), "HTTP $page->status");
 $db->exec('UPDATE tl_grounding_page_archive SET jumpTo=8 WHERE id=5');
 
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=21 WHERE id IN (1, 5)');
+foreach (['/sitemap.xml' => 'sitemap', '/fakten' => 'list', '/fakt/velonova' => 'related entries'] as $path => $name) {
+    $unreachable = (new Browser())->get($path . '?target=none');
+    check("questions: a redirect page without address does not break the $name", 200 === $unreachable->status, "HTTP $unreachable->status");
+}
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=3 WHERE id=1');
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=8 WHERE id=5');
+
 $admin = new Browser();
 $editor = new Browser();
 $admin->login('gp-admin', env('ACCEPTANCE_PASSWORD'));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kikmedia\GroundingPageBundle\Routing;
 
 use Contao\PageModel;
+use Contao\System;
 use Kikmedia\GroundingPageBundle\Model\GroundingPageArchiveModel;
 use Kikmedia\GroundingPageBundle\Model\GroundingPageModel;
 
@@ -18,7 +19,9 @@ final class EntryUrl
             return null;
         }
 
-        return PageModel::findPublishedById($archive->jumpTo);
+        $page = PageModel::findPublishedById($archive->jumpTo);
+
+        return null !== $page && System::getContainer()->get('contao.routing.page_registry')->isRoutable($page) ? $page : null;
     }
 
     public static function path(GroundingPageModel $entry): string|null
