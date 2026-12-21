@@ -49,6 +49,18 @@ check('reader: sources heading names the entity', 1 === preg_match('~<h2>\s*Quel
 $url = BASE_URL . '/fakt/velonova';
 $questions = array_column(nodeOfType($nodes, 'FAQPage')['mainEntity'] ?? [], 'url');
 $citations = array_column($webPage['citation'] ?? [], 'url', 'name');
+check('json-ld: description is the visible sentence', str_starts_with($entity['description'] ?? '', 'VeloNova ist ein Hersteller'), $entity['description'] ?? '');
+
+foreach (['query string' => '/fakt/velonova?x=1', 'address by id' => '/fakt/1'] as $case => $path) {
+    $other = linkedData($visitor->get($path)->body);
+    $addresses = [
+        nodeOfType($other, 'Organization')['url'] ?? null,
+        nodeOfType($other, 'FAQPage')['url'] ?? null,
+        nodeOfType($other, 'FAQPage')['mainEntity'][0]['url'] ?? null,
+    ];
+    check("json-ld: canonical address despite $case", [$url, $url, $url . '#was-ist-das'] === $addresses, json_encode($addresses));
+}
+
 check('anchors: facts, questions and sources', $reader->contains('<dt id="sitz">') && $reader->contains('<dt id="was-ist-das">') && $reader->contains('<li id="jahresbericht">'));
 check('anchors: unique across elements', $reader->contains('<dt id="was-ist-das-2">'));
 check('anchors: FAQ json-ld matches', [$url . '#was-ist-das', $url . '#was-ist-das-2'] === $questions, implode(' ', $questions));
@@ -71,6 +83,11 @@ check('json-ld: an address without a scheme is not cited', ['Sprung', 'Pfad', 'D
 check('sources: blanks in a file path are encoded', 1 === preg_match('~<a href="/files/gp/Mein%20Bericht\.pdf">Pfad</a>~', $neighbour->body));
 check('sources: blanks in a picked file are encoded', 1 === preg_match('~<a href="[^" ]*files/gp/Mein%20Bericht\.pdf[^" ]*">Datei</a>~', $neighbour->body));
 check('json-ld: file addresses without blanks', str_ends_with($cited['Pfad'] ?? '', '/files/gp/Mein%20Bericht.pdf') && str_contains($cited['Datei'] ?? '', 'files/gp/Mein%20Bericht.pdf') && !str_contains(implode('', $cited), ' '), json_encode($cited));
+$nested = linkedData($neighbour->body);
+$asked = array_column(nodeOfType($nested, 'FAQPage')['mainEntity'] ?? [], 'name');
+check('json-ld: questions from an element group, none from a protected one', ['Verschachtelt?'] === $asked, json_encode($asked));
+check('json-ld: a change inside an element group counts', '2026-05-20' === (nodeOfType($nested, 'WebPage')['dateModified'] ?? ''), nodeOfType($nested, 'WebPage')['dateModified'] ?? 'missing');
+
 check('faq: protected element is not public', !$reader->contains('Nur fuer Mitglieder') && !$reader->contains('nur-fuer-mitglieder'));
 
 $english = $visitor->get('/en/fact/veloen');

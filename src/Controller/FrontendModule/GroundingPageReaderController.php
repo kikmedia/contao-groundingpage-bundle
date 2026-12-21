@@ -104,11 +104,12 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $elements = ContentModel::findPublishedByPidAndTable($entry->id, 'tl_grounding_page');
         $template->content = $this->renderContentElements($elements);
 
-        $modified = $this->lastModified($entry, $elements);
+        $tree = $this->tree($elements);
+        $modified = $this->lastModified($entry, $tree);
         $template->lastModified = $modified ? Date::parse(Config::get('dateFormat'), $modified) : '';
         $template->lastModifiedIso = $modified ? date('Y-m-d', $modified) : '';
 
-        $faqItems = $this->collectFaqItems($elements, $encoded);
+        $faqItems = $this->collectFaqItems($tree, $encoded);
         [$sources, $citations] = $this->sources($entry, $encoded);
         $template->sources = $sources;
 
@@ -116,8 +117,9 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
             JsonLdBuilder::pageProperties($modified, $citations)
             + (null === $review ? [] : JsonLdBuilder::reviewProperties($review))
         );
-        $template->jsonLd = JsonLdBuilder::build($entry, $request->getUri(), $encoded);
-        $template->jsonLdFaq = JsonLdBuilder::buildFaqPage($faqItems, $request->getUri(), $encoded);
+        $url = $this->getPageModel()?->getAbsoluteUrl(EntryUrl::parameters($entry)) ?? $request->getUri();
+        $template->jsonLd = JsonLdBuilder::build($entry, $url, $encoded);
+        $template->jsonLdFaq = JsonLdBuilder::buildFaqPage($faqItems, $url, $encoded);
 
         $template->figure = $entry->addImage && $entry->singleSRC
             ? $this->container->get('contao.image.studio')
@@ -167,11 +169,25 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         }
     }
 
-    private function lastModified(GroundingPageModel $entry, \Contao\Model\Collection|null $elements): int
+    private function tree(\Contao\Model\Collection|null $elements, bool $visible = true): array
+    {
+        $tree = [];
+
+        foreach ($elements ?? [] as $element) {
+            $shown = $visible && Controller::isVisibleElement($element);
+            $tree[] = [$element, $shown];
+            $children = ContentModel::findPublishedByPidAndTable($element->id, 'tl_content');
+            array_push($tree, ...$this->tree($children, $shown));
+        }
+
+        return $tree;
+    }
+
+    private function lastModified(GroundingPageModel $entry, array $tree): int
     {
         $timestamps = [(int) $entry->tstamp];
 
-        foreach ($elements ?? [] as $element) {
+        foreach ($tree as [$element]) {
             $timestamps[] = (int) $element->tstamp;
         }
 
@@ -249,16 +265,12 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         return 1 === preg_match('~\s~', $text) && !str_contains($text, '{{') ? $value : '';
     }
 
-    private function collectFaqItems(\Contao\Model\Collection|null $elements, bool $encoded): array
+    private function collectFaqItems(array $tree, bool $encoded): array
     {
-        if (null === $elements) {
-            return [];
-        }
-
         $items = [];
 
-        foreach ($elements as $element) {
-            if ('grounding_page_faq' === $element->type && Controller::isVisibleElement($element)) {
+        foreach ($tree as [$element, $visible]) {
+            if ('grounding_page_faq' === $element->type && $visible) {
                 array_push($items, ...$this->anchors->assign(
                     'content.' . $element->id,
                     GroundingPageFaqController::extractItems($element->groundingPageItems),

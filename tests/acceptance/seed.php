@@ -104,7 +104,7 @@ $entry(1, 'VeloNova', [
     'lastReviewed' => (string) mktime(0, 0, 0, 3, 5, 2026),
     'tstamp' => mktime(12, 0, 0, 4, 1, 2026),
 ]);
-$entry(2, 'Nachbar', ['lastReviewed' => (string) mktime(0, 0, 0, 2, 3, 2026)]);
+$entry(2, 'Nachbar', ['lastReviewed' => (string) mktime(0, 0, 0, 2, 3, 2026), 'tstamp' => mktime(12, 0, 0, 4, 1, 2026)]);
 $entry(3, 'Zukunft', ['start' => (string) ($now + 86400)]);
 $entry(4, 'Abgelaufen', ['stop' => (string) ($now - 86400)]);
 $entry(5, 'Entwurf', ['published' => 0]);
@@ -133,6 +133,18 @@ $element(14, 1, 'grounding_page_faq', [
     'groundingPageItems' => serialize([['value' => 'Nur intern.', 'label' => 'Nur fuer Mitglieder?']]),
 ]);
 $element(30, 20, 'text', ['text' => '<p>Geheimtext</p>']);
+$element(70, 2, 'element_group', ['tstamp' => mktime(12, 0, 0, 4, 2, 2026)]);
+$element(71, 70, 'grounding_page_faq', [
+    'ptable' => 'tl_content',
+    'tstamp' => mktime(12, 0, 0, 5, 20, 2026),
+    'groundingPageItems' => serialize([['value' => 'Ja.', 'label' => 'Verschachtelt?']]),
+]);
+$element(72, 2, 'element_group', ['tstamp' => mktime(12, 0, 0, 4, 2, 2026), 'protected' => 1, 'groups' => serialize(['1'])]);
+$element(73, 72, 'grounding_page_faq', [
+    'ptable' => 'tl_content',
+    'tstamp' => mktime(12, 0, 0, 4, 2, 2026),
+    'groundingPageItems' => serialize([['value' => 'Nein.', 'label' => 'Versteckt?']]),
+]);
 
 $entry(50, 'Pruefling', [
     'definition' => 'ist ein Testobjekt.',

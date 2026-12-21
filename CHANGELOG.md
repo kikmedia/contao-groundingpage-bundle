@@ -2,6 +2,15 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.2.4] – 2026-12-21
+
+### Behoben
+
+- JSON-LD: `description` der Entität nannte nur den Text aus „Definition“ („ist ein Hersteller …“). Sie beginnt jetzt wie der sichtbare Satz mit dem Namen.
+- JSON-LD: `url` der Entität und der Fragen übernahm die aufgerufene Adresse samt Parametern oder ID. Sie nennt jetzt immer die Adresse mit Alias.
+- JSON-LD: Fragen aus einem FAQ-Element in einer Elementgruppe oder einem Akkordeon fehlten in der `FAQPage`. Änderungen dort zählen jetzt auch für „Zuletzt aktualisiert“.
+- JSON-LD: Beim Typ „Sonstiges“ ohne eigene Angabe steht `Thing` statt `other`.
+
 ## [0.2.3] – 2026-12-21
 
 ### Sicherheit

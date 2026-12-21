@@ -20,7 +20,7 @@ class JsonLdBuilderTest extends TestCase
 
         self::assertSame('Organization', $data['@type']);
         self::assertSame('VeloNova', $data['name']);
-        self::assertSame('A bicycle manufacturer.', $data['description']);
+        self::assertSame('VeloNova is a bicycle manufacturer.', $data['description']);
         self::assertSame('https://example.com/velonova', $data['url']);
     }
 
@@ -100,6 +100,13 @@ class JsonLdBuilderTest extends TestCase
         self::assertArrayNotHasKey('description', $data);
     }
 
+    public function testDescribesAThingWhenTheCustomTypeIsMissing(): void
+    {
+        $data = json_decode(JsonLdBuilder::build($this->entry(['entityType' => 'other']), 'https://example.com/velonova'), true);
+
+        self::assertSame('Thing', $data['@type']);
+    }
+
     public function testContentCannotCloseTheScriptElement(): void
     {
         $entry = $this->mockModel(GroundingPageModel::class, [
@@ -136,7 +143,7 @@ class JsonLdBuilderTest extends TestCase
         $faq = json_decode(JsonLdBuilder::buildFaqPage([['label' => '&#40;?&#41;', 'value' => '&#35;1']], 'https://example.com/a', true), true);
 
         self::assertSame('M&M', $data['name']);
-        self::assertSame('<b>', $data['description']);
+        self::assertSame('M&M <b>', $data['description']);
         self::assertSame('Sitz (HQ)', $data['additionalProperty'][0]['name']);
         self::assertSame('A = B', $data['additionalProperty'][0]['value']);
         self::assertSame('(?)', $faq['mainEntity'][0]['name']);
@@ -191,7 +198,7 @@ class JsonLdBuilderTest extends TestCase
             'entityType' => 'Organization',
             'entityTypeCustom' => '',
             'title' => 'VeloNova',
-            'definition' => 'A bicycle manufacturer.',
+            'definition' => 'is a bicycle manufacturer.',
             'lastReviewed' => '2026-01-15',
             'coreFacts' => serialize([['label' => 'Founded', 'value' => '2014']]),
             'sources' => serialize([['label' => 'Annual report', 'value' => 'https://example.com/report.pdf']]),
