@@ -243,6 +243,11 @@ Das Bundle liefert bewusst kein CSS. Jedes Archiv kann eine CSS-Klasse erhalten,
 - Sprachverknüpfungen (`hreflang`) werden nicht erzeugt.
 - Das Upgrade einer Installation mit Inhalten von Contao 5 auf 6 ist noch nicht getestet. Contao verlangt dafür den Weg über 5.7.
 
+## Update auf 0.2.3
+
+- Enthält Sicherheitskorrekturen, das Update ist empfohlen.
+- Datenbankänderungen gibt es nicht.
+
 ## Update auf 0.2.2
 
 - Datenbankänderungen gibt es nicht.
