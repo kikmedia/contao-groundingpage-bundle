@@ -34,6 +34,8 @@ $GLOBALS['TL_LANG']['MSC']['grounding_page_review_notice'] = 'Facts checked by %
 $GLOBALS['TL_LANG']['MSC']['grounding_page_modified'] = 'Last updated';
 
 $GLOBALS['TL_LANG']['MSC']['grounding_page_unpublished'] = '%s (unpublished)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_hidden'] = '%s (hidden)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_protected'] = '%s (protected)';
 
 $GLOBALS['TL_LANG']['MSC']['groundingPageRows'] = [
     'question_label' => 'Link text',

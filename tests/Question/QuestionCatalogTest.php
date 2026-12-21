@@ -20,6 +20,8 @@ class QuestionCatalogTest extends TestCase
     protected function setUp(): void
     {
         $GLOBALS['TL_LANG']['MSC']['grounding_page_unpublished'] = '%s (offline)';
+        $GLOBALS['TL_LANG']['MSC']['grounding_page_hidden'] = '%s (hidden)';
+        $GLOBALS['TL_LANG']['MSC']['grounding_page_protected'] = '%s (protected)';
     }
 
     protected function tearDown(): void
@@ -51,10 +53,7 @@ class QuestionCatalogTest extends TestCase
         ]];
         $catalog = $this->catalog([$this->entry(1, 'Eigen')], [1 => [$this->faq(10, [['label' => 'Was ist das?', 'value' => 'a']]), $group]], [1]);
 
-        self::assertSame(
-            ['Eigen' => ['10:was-ist-das' => 'Was ist das?', '51:was-ist-das' => 'Was ist das?', '51:was-ist-das-2' => 'Was ist das?']],
-            $catalog->options()
-        );
+        self::assertSame(['10:was-ist-das', '51:was-ist-das', '51:was-ist-das-2'], array_keys($catalog->options()['Eigen']));
     }
 
     public function testMarksUnpublishedEntriesAndTellsEqualTitlesApart(): void
@@ -67,6 +66,40 @@ class QuestionCatalogTest extends TestCase
         );
 
         self::assertSame(['Gleich (Archiv 1)', 'Gleich (Archiv 2) (offline)'], array_keys($catalog->options()));
+    }
+
+    public function testMarksQuestionsThatNotEveryVisitorSees(): void
+    {
+        $items = [['label' => 'A?', 'value' => 'a']];
+        $group = ['id' => 50, 'type' => 'element_group', 'invisible' => 1, 'children' => [$this->faq(51, [['label' => 'B?', 'value' => 'b']])]];
+        $catalog = $this->catalog([$this->entry(1, 'Eigen')], [1 => [
+            ['invisible' => 1] + $this->faq(10, $items),
+            ['start' => (string) (time() + 3600)] + $this->faq(11, [['label' => 'C?', 'value' => 'c']]),
+            ['stop' => (string) (time() - 3600)] + $this->faq(12, [['label' => 'D?', 'value' => 'd']]),
+            ['protected' => 1] + $this->faq(13, [['label' => 'E?', 'value' => 'e']]),
+            ['start' => (string) (time() - 3600), 'stop' => (string) (time() + 3600)] + $this->faq(14, [['label' => 'F?', 'value' => 'f']]),
+            $group,
+        ]], [1]);
+
+        self::assertSame(['Eigen' => [
+            '10:a' => 'A? (hidden)',
+            '11:c' => 'C? (hidden)',
+            '12:d' => 'D? (hidden)',
+            '13:e' => 'E? (protected)',
+            '14:f' => 'F?',
+            '51:b' => 'B? (hidden)',
+        ]], $catalog->options());
+    }
+
+    public function testTellsEqualQuestionsOfAnEntryApartByTheirCssId(): void
+    {
+        $items = [['label' => 'A?', 'value' => 'a', 'anchor' => 'eins']];
+        $catalog = $this->catalog([$this->entry(1, 'Eigen')], [1 => [
+            $this->faq(10, $items),
+            $this->faq(11, [['label' => 'A?', 'value' => 'b', 'anchor' => 'zwei']]),
+        ]], [1]);
+
+        self::assertSame(['Eigen' => ['10:eins' => 'A? [#eins]', '11:zwei' => 'A? [#zwei]']], $catalog->options());
     }
 
     private function entry(int $id, string $title, int $archive = 1, int $jumpTo = 9, int $published = 1): array

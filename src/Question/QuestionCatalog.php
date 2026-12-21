@@ -46,6 +46,8 @@ class QuestionCatalog
                 continue;
             }
 
+            $questions = $this->tellApart($questions);
+
             $name = PlainText::decode($entry['title'], $encoded);
 
             if ($titles[$entry['title']] > 1) {
@@ -62,20 +64,49 @@ class QuestionCatalog
         return $options;
     }
 
-    private function questions(array $elements, bool $encoded): array
+    private function questions(array $elements, bool $encoded, string|null $restriction = null): array
     {
         $questions = [];
 
         foreach ($elements as $element) {
+            $mark = 'grounding_page_hidden' === $restriction ? $restriction : ($this->restriction($element) ?? $restriction);
+
             if ('grounding_page_faq' === $element['type']) {
                 $items = GroundingPageFaqController::extractItems($element['groundingPageItems'] ?? null);
 
                 foreach ($this->anchors->claim(new AnchorSet(), $items, RowType::Faq, $encoded) as $index => $key) {
-                    $questions[$element['id'] . ':' . $key] = PlainText::decode($items[$index]['label'], $encoded);
+                    $question = PlainText::decode($items[$index]['label'], $encoded);
+                    $questions[$element['id'] . ':' . $key] = null === $mark ? $question : sprintf($GLOBALS['TL_LANG']['MSC'][$mark], $question);
                 }
             }
 
-            $questions += $this->questions($element['children'] ?? [], $encoded);
+            $questions += $this->questions($element['children'] ?? [], $encoded, $mark);
+        }
+
+        return $questions;
+    }
+
+    private function restriction(array $element): string|null
+    {
+        $now = time();
+        $start = (string) ($element['start'] ?? '');
+        $stop = (string) ($element['stop'] ?? '');
+
+        if (($element['invisible'] ?? false) || ('' !== $start && (int) $start > $now) || ('' !== $stop && (int) $stop <= $now)) {
+            return 'grounding_page_hidden';
+        }
+
+        return ($element['protected'] ?? false) ? 'grounding_page_protected' : null;
+    }
+
+    private function tellApart(array $questions): array
+    {
+        $counts = array_count_values($questions);
+
+        foreach ($questions as $reference => $question) {
+            if ($counts[$question] > 1) {
+                $questions[$reference] = sprintf('%s [#%s]', $question, explode(':', (string) $reference, 2)[1]);
+            }
         }
 
         return $questions;
