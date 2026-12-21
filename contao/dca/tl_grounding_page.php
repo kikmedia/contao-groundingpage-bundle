@@ -182,11 +182,10 @@ $GLOBALS['TL_DCA']['tl_grounding_page'] = [
         ],
 
         'relatedPages' => [
-            'inputType'  => 'checkbox',
-            'exclude'    => true,
-            'foreignKey' => 'tl_grounding_page.title',
-            'eval'       => ['multiple' => true, 'tl_class' => 'clr'],
-            'sql'        => ['type' => 'blob', 'notnull' => false],
+            'inputType' => 'checkbox',
+            'exclude'   => true,
+            'eval'      => ['multiple' => true, 'tl_class' => 'clr'],
+            'sql'       => ['type' => 'blob', 'notnull' => false],
         ],
 
         'addImage' => [

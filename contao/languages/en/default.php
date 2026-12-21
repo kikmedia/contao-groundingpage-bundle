@@ -25,6 +25,8 @@ $GLOBALS['TL_LANG']['tl_user']['groundingPages'] = ['Allowed archives', 'Select 
 $GLOBALS['TL_LANG']['tl_user']['groundingPagep'] = ['Permissions', 'Defines whether the user may create new archives, delete archives/entries and document reviews.'];
 
 $GLOBALS['TL_LANG']['MSC']['grounding_page_empty'] = 'There are no entries yet.';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_foreign_entry'] = 'Entry from another archive (ID %s)';
+$GLOBALS['TL_LANG']['MSC']['grounding_page_foreign_archive'] = 'Another archive (ID %s)';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_facts'] = '%s: Key facts';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_sources'] = 'Sources for %s';
 $GLOBALS['TL_LANG']['MSC']['grounding_page_related'] = 'Related:';

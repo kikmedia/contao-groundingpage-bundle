@@ -58,6 +58,11 @@ $put('tl_page', $page + ['id' => 3, 'pid' => 1, 'sorting' => 256, 'title' => 'Fa
 $put('tl_page', $page + ['id' => 4, 'pid' => 1, 'sorting' => 384, 'title' => 'Ziel', 'alias' => 'ziel', 'type' => 'regular']);
 $put('tl_page', ['published' => 0] + $page + ['id' => 5, 'pid' => 1, 'sorting' => 512, 'title' => 'Versteckt', 'alias' => 'versteckt', 'type' => 'regular']);
 
+$put('tl_page', $page + ['id' => 6, 'pid' => 1, 'sorting' => 640, 'title' => 'Mitglieder', 'alias' => 'mitglieder', 'type' => 'regular', 'protected' => 1, 'groups' => serialize(['1'])]);
+$put('tl_page', $page + ['id' => 7, 'pid' => 6, 'sorting' => 128, 'title' => 'Mitgliederfakt', 'alias' => 'mfakt', 'type' => 'regular', 'requireItem' => 1]);
+$put('tl_page', $page + ['id' => 8, 'pid' => 1, 'sorting' => 768, 'title' => 'Nofakt', 'alias' => 'nofakt', 'type' => 'regular', 'requireItem' => 1, 'robots' => 'noindex,nofollow']);
+$put('tl_page', $page + ['id' => 9, 'pid' => 1, 'sorting' => 896, 'title' => 'Folgfakt', 'alias' => 'folgfakt', 'type' => 'regular', 'requireItem' => 1, 'robots' => 'noindex,follow']);
+
 foreach ([2 => 1, 3 => 2] as $pageId => $moduleId) {
     $put('tl_article', ['id' => $pageId, 'pid' => $pageId, 'sorting' => 128, 'tstamp' => $now, 'title' => "Artikel $pageId", 'alias' => "artikel-$pageId", 'author' => $author, 'inColumn' => 'main', 'published' => 1]);
     $put('tl_content', ['id' => $moduleId, 'pid' => $pageId, 'ptable' => 'tl_article', 'sorting' => 128, 'tstamp' => $now, 'type' => 'module', 'module' => $moduleId]);
@@ -69,6 +74,10 @@ foreach ([1 => 'grounding_page_list', 2 => 'grounding_page_reader'] as $id => $t
 
 $put('tl_grounding_page_archive', ['id' => 1, 'tstamp' => $now, 'title' => 'Facts', 'jumpTo' => 3, 'cssClass' => 'marke-archiv']);
 $put('tl_grounding_page_archive', ['id' => 2, 'tstamp' => $now, 'title' => 'Geheimarchiv', 'jumpTo' => 0]);
+$put('tl_grounding_page_archive', ['id' => 4, 'tstamp' => $now, 'title' => 'Mitgliederarchiv', 'jumpTo' => 7]);
+$put('tl_grounding_page_archive', ['id' => 5, 'tstamp' => $now, 'title' => 'Nofollowarchiv', 'jumpTo' => 8]);
+$put('tl_grounding_page_archive', ['id' => 6, 'tstamp' => $now, 'title' => 'Followarchiv', 'jumpTo' => 9]);
+$put('tl_module', ['id' => 4, 'pid' => 1, 'tstamp' => $now, 'name' => 'mixed list', 'type' => 'grounding_page_list', 'grounding_page_archives' => serialize(['1', '2'])]);
 
 $entry = static function (int $id, string $title, array $fields = []) use ($put, $now, $author): void {
     $put('tl_grounding_page', $fields + [
@@ -91,7 +100,7 @@ $entry(1, 'VeloNova', [
     'distinction' => 'Abgrenzung-Text',
     'coreFacts' => serialize([['value' => $stored('Hamburg <i>Nord</i>'), 'label' => 'Sitz']]),
     'sources' => serialize([['value' => 'https://example.com/report', 'label' => 'Jahresbericht']]),
-    'relatedPages' => serialize(['2', '3', '5']),
+    'relatedPages' => serialize(['2', '3', '5', '21', '60', '61']),
     'lastReviewed' => (string) mktime(0, 0, 0, 3, 5, 2026),
     'tstamp' => mktime(12, 0, 0, 4, 1, 2026),
 ]);
@@ -101,6 +110,9 @@ $entry(4, 'Abgelaufen', ['stop' => (string) ($now - 86400)]);
 $entry(5, 'Entwurf', ['published' => 0]);
 $entry(20, 'Geheimsache', ['pid' => 2, 'published' => 0]);
 $entry(21, 'Fremdeintrag', ['pid' => 2]);
+$entry(60, 'Mitgliederwissen', ['pid' => 4]);
+$entry(61, 'Unsichtbar', ['pid' => 5]);
+$entry(62, 'Nichtindex', ['pid' => 6]);
 
 $element = static fn (int $id, int $entryId, string $type, array $fields) => $put('tl_content', $fields + ['id' => $id, 'pid' => $entryId, 'ptable' => 'tl_grounding_page', 'sorting' => $id * 128, 'tstamp' => $now, 'type' => $type]);
 

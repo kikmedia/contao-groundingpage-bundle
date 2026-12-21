@@ -18,8 +18,7 @@ PaletteManipulator::create()
     ->applyToPalette('grounding_page_reader', 'tl_module');
 
 $GLOBALS['TL_DCA']['tl_module']['fields']['grounding_page_archives'] = [
-    'inputType'  => 'checkbox',
-    'foreignKey' => 'tl_grounding_page_archive.title',
-    'eval'       => ['mandatory' => true, 'multiple' => true],
-    'sql'        => ['type' => 'blob', 'notnull' => false],
+    'inputType' => 'checkbox',
+    'eval'      => ['mandatory' => true, 'multiple' => true],
+    'sql'       => ['type' => 'blob', 'notnull' => false],
 ];

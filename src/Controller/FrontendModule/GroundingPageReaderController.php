@@ -28,6 +28,7 @@ use Kikmedia\GroundingPageBundle\Model\GroundingPageModel;
 use Kikmedia\GroundingPageBundle\Review\PublicReview;
 use Kikmedia\GroundingPageBundle\Review\ReviewService;
 use Kikmedia\GroundingPageBundle\Routing\EntryUrl;
+use Kikmedia\GroundingPageBundle\Routing\ReaderPageAccess;
 use Kikmedia\GroundingPageBundle\Rows\RowType;
 use Kikmedia\GroundingPageBundle\Util\JsonLdBuilder;
 use Kikmedia\GroundingPageBundle\Util\PlainText;
@@ -44,6 +45,7 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         private readonly CheckContextFactory $contexts,
         private readonly PageAnchors $anchors,
         private readonly LinkResolver $links,
+        private readonly ReaderPageAccess $pageAccess,
     ) {
     }
 
@@ -286,12 +288,12 @@ class GroundingPageReaderController extends AbstractFrontendModuleController
         $items = [];
 
         foreach ($related as $page) {
-            $href = EntryUrl::path($page);
+            $reader = EntryUrl::readerPage($page);
 
-            if (null !== $href) {
+            if (null !== $reader && $this->pageAccess->isAccessible($reader)) {
                 $items[] = [
                     'title' => $page->title,
-                    'href'  => $href,
+                    'href'  => $reader->getFrontendUrl(EntryUrl::parameters($page)),
                 ];
             }
         }
