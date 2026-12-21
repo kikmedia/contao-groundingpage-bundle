@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Kikmedia\GroundingPageBundle\Anchor;
 
 use Contao\CoreBundle\Slug\Slug;
+use Kikmedia\GroundingPageBundle\Rows\RowType;
+use Kikmedia\GroundingPageBundle\Util\PlainText;
 
 final class Anchors
 {
@@ -22,6 +24,28 @@ final class Anchors
 
     public function __construct(private readonly Slug $slug)
     {
+    }
+
+    public function claim(AnchorSet $set, array $rows, RowType $type, bool $inputEncoded): array
+    {
+        $assigned = [];
+
+        foreach ($rows as $index => $row) {
+            $stored = $this->sanitize(PlainText::decode($row['anchor'] ?? '', $inputEncoded));
+
+            if ('' !== $stored) {
+                $assigned[$index] = $set->claim($stored);
+            }
+        }
+
+        foreach ($rows as $index => $row) {
+            if (!isset($assigned[$index])) {
+                $label = PlainText::decode($row['label'] ?? '', $inputEncoded);
+                $assigned[$index] = $set->claim($this->fromLabel($label, $type->fallbackAnchor()));
+            }
+        }
+
+        return $assigned;
     }
 
     public function sanitize(string $input): string
