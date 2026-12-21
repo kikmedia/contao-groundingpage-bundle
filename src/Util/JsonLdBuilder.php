@@ -21,15 +21,14 @@ final class JsonLdBuilder
     {
         $text = static fn (mixed $value): string => PlainText::decode($value, $inputEncoded);
 
-        $type = 'other' === $entry->entityType && $entry->entityTypeCustom
-            ? $entry->entityTypeCustom
-            : $entry->entityType;
+        $type = 'other' === $entry->entityType ? $entry->entityTypeCustom : $entry->entityType;
+        $definition = $text($entry->definition);
 
         $data = [
             '@context'    => 'https://schema.org',
             '@type'       => $text($type) ?: 'Thing',
             'name'        => $text($entry->title),
-            'description' => $text($entry->definition) ?: null,
+            'description' => '' === $definition ? null : $text($entry->title) . ' ' . $definition,
             'url'         => $canonicalUrl,
         ];
 
