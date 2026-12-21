@@ -14,6 +14,7 @@ use Kikmedia\GroundingPageBundle\Model\GroundingPageModel;
 use Kikmedia\GroundingPageBundle\Routing\EntryUrl;
 use Kikmedia\GroundingPageBundle\Routing\ReaderPageAccess;
 use Kikmedia\GroundingPageBundle\Rows\RowType;
+use Symfony\Component\Routing\Exception\ExceptionInterface;
 
 class QuestionLinks
 {
@@ -77,7 +78,12 @@ class QuestionLinks
             return [];
         }
 
-        $url = $reader->getFrontendUrl(EntryUrl::parameters($entry));
+        try {
+            $url = $reader->getFrontendUrl(EntryUrl::parameters($entry));
+        } catch (ExceptionInterface) {
+            return [];
+        }
+
         $page = new AnchorSet();
         $this->anchors->claim($page, GroundingPageReaderController::extractFacts($entry->coreFacts), RowType::Fact, $inputEncoded);
         $targets = [];

@@ -24,6 +24,11 @@ foreach (array_keys($links) as $link) {
     check("questions: $link meets its row", $visitor->get($path)->contains('id="' . $fragment . '"'));
 }
 
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=21 WHERE id=5');
+$page = $visitor->get('/angebot');
+check('questions: a target without address drops only its link', 200 === $page->status && $page->contains('href="/fakt/velonova#was-ist-das"') && !$page->contains('noindexfrage'), "HTTP $page->status");
+$db->exec('UPDATE tl_grounding_page_archive SET jumpTo=8 WHERE id=5');
+
 $admin = new Browser();
 $editor = new Browser();
 $admin->login('gp-admin', env('ACCEPTANCE_PASSWORD'));

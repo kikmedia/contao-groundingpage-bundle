@@ -164,6 +164,7 @@ $chosen = static fn (string ...$references): string => serialize(array_map(
 ));
 $put('tl_page', $page + ['id' => 20, 'pid' => 1, 'sorting' => 1024, 'title' => 'Angebot', 'alias' => 'angebot', 'type' => 'regular']);
 $put('tl_article', ['id' => 20, 'pid' => 20, 'sorting' => 128, 'tstamp' => $now, 'title' => 'Angebot', 'alias' => 'artikel-20', 'author' => $author, 'inColumn' => 'main', 'published' => 1]);
+$put('tl_page', $page + ['id' => 21, 'pid' => 1, 'sorting' => 1152, 'title' => 'Wartung', 'alias' => 'wartung', 'type' => 'error_503']);
 $element(80, 20, 'grounding_page_questions', [
     'ptable' => 'tl_article',
     'headline' => serialize(['unit' => 'h2', 'value' => 'Häufige Fragen']),
